@@ -89,6 +89,15 @@ public class SyncFolderPlugin extends Plugin {
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
                 | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);
+        // abrir el selector directamente en la carpeta sugerida (por defecto «Finanzas» del almacenamiento interno)
+        String initial = call.getString("initialPath", "Finanzas");
+        Uri current = treeUri();
+        try {
+            Uri start = current != null
+                ? DocumentsContract.buildDocumentUriUsingTree(current, DocumentsContract.getTreeDocumentId(current))
+                : DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:" + initial);
+            i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, start);
+        } catch (Exception ignored) {}
         startActivityForResult(call, i, "pickResult");
     }
 
