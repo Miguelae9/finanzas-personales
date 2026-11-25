@@ -10,7 +10,7 @@ App gratuita de control financiero personal para **Android** y **Windows 11**. R
 
 ## Descargas
 
-Cada versión etiquetada (`v*`) publica en **Releases**:
+Cada push a `main` compila, prueba y publica (o actualiza) la Release `v<versión de package.json>` con:
 
 | Archivo | Para |
 |---|---|
@@ -18,7 +18,6 @@ Cada versión etiquetada (`v*`) publica en **Releases**:
 | `Finanzas-Instalador-x.y.z.exe` | Windows (instalador por usuario, sin permisos de administrador) |
 | `Finanzas-Portable-x.y.z.exe` | Windows sin instalar |
 
-Cada push a `main` también deja el APK y los `.exe` como artefactos de la ejecución de **Actions → Compilar**.
 
 ## Decisión técnica
 
@@ -64,10 +63,15 @@ npm run dist:win       # .exe (en Windows o en el runner de CI)
 xvfb-run -a node tools/e2e-electron.mjs   # E2E de sincronización con dos apps de escritorio (Linux)
 ```
 
-Para publicar una versión:
+Para publicar una versión nueva, sube `version` en `package.json` y haz push a `main`. La versión de Android (`versionCode`) aumenta sola con cada compilación.
 
-1. Sube `version` en `package.json`.
-2. Crea la etiqueta: `git tag v1.0.1 && git push --tags`.
+### Pruebas automáticas en CI
+- **tests:** tipos, pruebas unitarias e integración de sincronización, y E2E con dos instancias reales de la app de escritorio.
+- **android-emulador:** instala el APK en un emulador Android 14 y comprueba lo siguiente:
+  - registra un gasto sin desplazamiento horizontal a 320 px;
+  - elige la carpeta con el selector real del sistema;
+  - comprueba que la app escribe sus archivos y aplica uno «recibido de Syncthing» sin duplicarlo;
+  - tras reiniciar, comprueba que los datos y el permiso de la carpeta se conservan.
 
 ### Firma del APK
 Por defecto se firma con `android/app/debug.keystore`, una clave de depuración pública (contraseña `android`) que se incluye para que cada versión se instale encima de la anterior.
