@@ -201,9 +201,9 @@ export class Ledger {
     return {
       base,
       rows: rows.map(r => {
-        const targetCents = Math.round((base * r.targetBp) / 10000);
+        const targetCents = base > 0 ? Math.round((base * r.targetBp) / 10000) : 0;
         const realPct = base > 0 ? (r.real / base) * 100 : 0;
-        return { ...r, targetCents, realPct, targetPct: r.targetBp / 100, devCents: r.real - targetCents, devPts: realPct - r.targetBp / 100 };
+        return { ...r, targetCents, realPct, targetPct: r.targetBp / 100, devCents: base > 0 ? r.real - targetCents : 0, devPts: base > 0 ? realPct - r.targetBp / 100 : 0 };
       }),
     };
   }

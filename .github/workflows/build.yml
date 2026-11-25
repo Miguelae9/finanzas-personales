@@ -20,6 +20,11 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - name: Prueba de sincronización con dos instancias de la app de escritorio
+        run: npm run build && xvfb-run -a node tools/e2e-electron.mjs e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: capturas-e2e, path: e2e/ }
 
   android:
     needs: tests
@@ -30,7 +35,8 @@ jobs:
         with: { node-version: 22, cache: npm }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
-      - uses: android-actions/setup-android@v3
+      - name: SDK de Android (preinstalado en el runner)
+        run: echo "ANDROID_HOME=$ANDROID_HOME" && ls "$ANDROID_HOME/build-tools" | tail -3
       - run: npm ci
       - run: npm run build && npx cap sync android
       - name: Clave de firma privada (opcional)
