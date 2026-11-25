@@ -1,0 +1,17 @@
+node_modules/
+dist/
+release/
+out/
+*.log
+.DS_Store
+# datos reales y copias: nunca al repositorio
+*.backup.json
+copia-*.json
+FinanzasSync/
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+android/app/src/main/assets/public/
+*.jks
+test-results/

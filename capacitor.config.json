@@ -1,0 +1,10 @@
+{
+  "appId": "es.miguelae9.finanzas",
+  "appName": "Finanzas",
+  "webDir": "dist",
+  "backgroundColor": "#070a1a",
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "css", "initialViewportFitValueHint": "cover", "style": "DARK" }
+  }
+}

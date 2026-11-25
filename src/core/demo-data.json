@@ -1,0 +1,1250 @@
+{
+"gastos": [
+{
+"date": "2026-04-11",
+"cat": "Prestamos",
+"amount": 50.0,
+"notes": "Mamá abogados"
+},
+{
+"date": "2026-04-18",
+"cat": "Prestamos",
+"amount": 20.0,
+"notes": "Mamá comprar comida"
+},
+{
+"date": "2026-04-18",
+"cat": "Alimentación",
+"amount": 17.0,
+"notes": "Cena con Israel y Mati"
+},
+{
+"date": "2026-04-19",
+"cat": "Formación",
+"amount": 5.75,
+"notes": "ChatGPT a Tristán"
+},
+{
+"date": "2026-04-20",
+"cat": "Prestamos",
+"amount": 50.0,
+"notes": "Mamá comprar comida"
+},
+{
+"date": "2026-04-23",
+"cat": "Prestamos",
+"amount": 50.0,
+"notes": "Mamá comprar comida"
+},
+{
+"date": "2026-04-25",
+"cat": "Alimentación",
+"amount": 12.0,
+"notes": "Telepizza con Israel"
+},
+{
+"date": "2026-04-29",
+"cat": "Ocio",
+"amount": 3.22,
+"notes": "Lunacid"
+},
+{
+"date": "2026-05-03",
+"cat": "Estilo de Vida",
+"amount": 2.49,
+"notes": "Amazon Prime"
+},
+{
+"date": "2026-05-10",
+"cat": "Prestamos",
+"amount": 7.09,
+"notes": "Papá Cargador Smartwatch"
+},
+{
+"date": "2026-05-16",
+"cat": "Prestamos",
+"amount": 50.0,
+"notes": "Mamá comprar comida"
+},
+{
+"date": "2026-05-19",
+"cat": "Formación",
+"amount": 5.75,
+"notes": "ChatGPT a Tristán"
+},
+{
+"date": "2026-05-23",
+"cat": "Servicios Personales",
+"amount": 12.0,
+"notes": "Pelarme Monty"
+},
+{
+"date": "2026-05-23",
+"cat": "Prestamos",
+"amount": 50.0,
+"notes": "Mamá comprar comida"
+},
+{
+"date": "2026-05-26",
+"cat": "Ocio",
+"amount": 2.8,
+"notes": "Cervezas con Isra"
+},
+{
+"date": "2026-05-30",
+"cat": "Ocio",
+"amount": 12.35,
+"notes": "Quedada con Isra"
+},
+{
+"date": "2026-06-03",
+"cat": "Estilo de Vida",
+"amount": 2.49,
+"notes": "Amazon Prime"
+},
+{
+"date": "2026-06-08",
+"cat": "Ocio",
+"amount": 3.7,
+"notes": "Cervezas con Isra"
+},
+{
+"date": "2026-06-11",
+"cat": "Ocio",
+"amount": 2.7,
+"notes": "Cervezas con Isra"
+},
+{
+"date": "2026-06-16",
+"cat": "Ocio",
+"amount": 7.3,
+"notes": "Cervezas con Isra"
+},
+{
+"date": "2026-06-16",
+"cat": "Alimentación",
+"amount": 12.5,
+"notes": "McDonalds"
+},
+{
+"date": "2026-06-16",
+"cat": "Alimentación",
+"amount": 12.5,
+"notes": "McDonalds Israel"
+},
+{
+"date": "2026-06-18",
+"cat": "Alimentación",
+"amount": 13.0,
+"notes": "Sureña con Israel"
+},
+{
+"date": "2026-06-18",
+"cat": "Ocio",
+"amount": 5.0,
+"notes": "Sureña con Israel (Alcohol)"
+},
+{
+"date": "2026-06-18",
+"cat": "Ocio",
+"amount": 5.0,
+"notes": "Sureña con Israel (Alcohol)"
+},
+{
+"date": "2026-06-19",
+"cat": "Alimentación",
+"amount": 8.4,
+"notes": "Bizum a Israel 100 montaditos"
+},
+{
+"date": "2026-06-19",
+"cat": "Ocio",
+"amount": 10.0,
+"notes": "Cervezas con gente en 100 montaditos"
+},
+{
+"date": "2026-06-23",
+"cat": "Servicios Personales",
+"amount": 12.0,
+"notes": "Pelarme Monty"
+},
+{
+"date": "2026-06-25",
+"cat": "Ocio",
+"amount": 7.5,
+"notes": "Cervezas y Kebab con Isra"
+},
+{
+"date": "2026-06-25",
+"cat": "Formación",
+"amount": 5.75,
+"notes": "ChatGPT a Tristán"
+},
+{
+"date": "2026-06-27",
+"cat": "Ocio",
+"amount": 7.6,
+"notes": "Cervezas con Isra"
+},
+{
+"date": "2026-07-03",
+"cat": "Estilo de Vida",
+"amount": 2.49,
+"notes": "Amazon Prime"
+},
+{
+"date": "2026-07-04",
+"cat": "Ocio",
+"amount": 5.0,
+"notes": "100 montaditos con Israel"
+},
+{
+"date": "2026-07-04",
+"cat": "Estilo de Vida",
+"amount": 22.24,
+"notes": "Primor productos skincare"
+},
+{
+"date": "2026-07-04",
+"cat": "Estilo de Vida",
+"amount": 15.74,
+"notes": "Promofarma crema solar"
+},
+{
+"date": "2026-07-07",
+"cat": "Prestamos",
+"amount": 16.97,
+"notes": "Pizza Domino's Ángel"
+},
+{
+"date": "2026-07-09",
+"cat": "Ocio",
+"amount": 2.8,
+"notes": "Cervezas con Isra"
+},
+{
+"date": "2026-07-12",
+"cat": "Alimentación",
+"amount": 9.28,
+"notes": "Maskom"
+},
+{
+"date": "2026-07-14",
+"cat": "Ocio",
+"amount": 2.4,
+"notes": "Cervezas con Isra"
+},
+{
+"date": "2026-07-14",
+"cat": "Estilo de Vida",
+"amount": 44.51,
+"notes": "Gimnasio Vals"
+},
+{
+"date": "2026-07-17",
+"cat": "Ocio",
+"amount": 5.0,
+"notes": "100 montaditos con Israel"
+},
+{
+"date": "2026-07-17",
+"cat": "Ocio",
+"amount": 5.0,
+"notes": "100 montaditos con Israel"
+},
+{
+"date": "2026-07-17",
+"cat": "Alimentación",
+"amount": 4.0,
+"notes": "KFC con Israel"
+},
+{
+"date": "2026-07-20",
+"cat": "Ocio",
+"amount": 11.45,
+"notes": "Tinto y patatas con Isra y Charo Mundial"
+},
+{
+"date": "2026-07-20",
+"cat": "Ocio",
+"amount": 4.6,
+"notes": "Cervezas con Isra en All Rice"
+},
+{
+"date": "2026-07-20",
+"cat": "Alimentación",
+"amount": 8.0,
+"notes": "KFC con Israel"
+},
+{
+"date": "2026-05-19",
+"cat": "Formación",
+"amount": 5.75,
+"notes": "ChatGPT a Tristán"
+},
+{
+"date": "2026-07-21",
+"cat": "Estilo de Vida",
+"amount": 5.0,
+"notes": "Recarga de Metro"
+},
+{
+"date": "2026-07-21",
+"cat": "Servicios Personales",
+"amount": 12.0,
+"notes": "Pelarme Monty"
+},
+{
+"date": "2026-07-21",
+"cat": "Alimentación",
+"amount": 8.63,
+"notes": "Carrefour"
+},
+{
+"date": "2026-07-21",
+"cat": "Alimentación",
+"amount": 6.53,
+"notes": "Maskom"
+},
+{
+"date": "2026-07-22",
+"cat": "Alimentación",
+"amount": 7.5,
+"notes": "Comida con Mati y más Gente"
+},
+{
+"date": "2026-07-22",
+"cat": "Extras",
+"amount": 13.95,
+"notes": "Preservativos"
+},
+{
+"date": "2026-07-24",
+"cat": "Ocio",
+"amount": 4.6,
+"notes": "Cervezas en All Rice con Isra"
+},
+{
+"date": "2026-07-24",
+"cat": "Prestamos",
+"amount": 20.0,
+"notes": "Para que el Isra pueda ir a Marbella"
+},
+{
+"date": "2026-07-25",
+"cat": "Ocio",
+"amount": 5.0,
+"notes": "100 Montaditos con Charo"
+},
+{
+"date": "2026-07-25",
+"cat": "Alimentación",
+"amount": 4.0,
+"notes": "KFC con Charo"
+},
+{
+"date": "2026-07-26",
+"cat": "Alimentación",
+"amount": 15.0,
+"notes": "Comida con Charo y Laura"
+},
+{
+"date": "2026-07-27",
+"cat": "Estilo de Vida",
+"amount": 5.0,
+"notes": "Recarga de Metro"
+},
+{
+"date": "2026-07-27",
+"cat": "Ocio",
+"amount": 2.4,
+"notes": "Cerveza con el Isra"
+},
+{
+"date": "2026-07-27",
+"cat": "Alimentación",
+"amount": 12.02,
+"notes": "Burger King con el Isra"
+},
+{
+"date": "2026-07-28",
+"cat": "Extras",
+"amount": 8.49,
+"notes": "Vela para Papá"
+},
+{
+"date": "2026-07-31",
+"cat": "Alimentación",
+"amount": 7.19,
+"notes": "Maskom"
+},
+{
+"date": "2026-08-01",
+"cat": "Estilo de Vida",
+"amount": 24.99,
+"notes": "Gimnasio Vals"
+},
+{
+"date": "2026-08-01",
+"cat": "Ocio",
+"amount": 7.38,
+"notes": "Cervezas con Isra"
+},
+{
+"date": "2026-08-01",
+"cat": "Alimentación",
+"amount": 5.3,
+"notes": "Cena con Israel"
+},
+{
+"date": "2026-08-02",
+"cat": "Ocio",
+"amount": 13.5,
+"notes": "Cervezas con gente en 100 montaditos"
+},
+{
+"date": "2026-08-03",
+"cat": "Estilo de Vida",
+"amount": 2.49,
+"notes": "Amazon Prime"
+},
+{
+"date": "2026-08-05",
+"cat": "Ocio",
+"amount": 16.3,
+"notes": "Quintonería"
+},
+{
+"date": "2026-08-05",
+"cat": "Alimentación",
+"amount": 4.5,
+"notes": "Invitación al Mati a cenar"
+},
+{
+"date": "2026-08-07",
+"cat": "Extras",
+"amount": 0.5,
+"notes": "Baño del viaje"
+},
+{
+"date": "2026-08-07",
+"cat": "Extras",
+"amount": 20.0,
+"notes": "Viaje a San Roque"
+},
+{
+"date": "2026-08-10",
+"cat": "Extras",
+"amount": 16.0,
+"notes": "Vuelta de San Roque"
+},
+{
+"date": "2026-08-10",
+"cat": "Ocio",
+"amount": 36.0,
+"notes": "Cervezas para el Isra, Óscar y para mí"
+},
+{
+"date": "2026-08-13",
+"cat": "Servicios Personales",
+"amount": 12.5,
+"notes": "Pelarme Monty"
+},
+{
+"date": "2026-08-16",
+"cat": "Alimentación",
+"amount": 1.25,
+"notes": "Chicles"
+},
+{
+"date": "2026-08-16",
+"cat": "Estilo de Vida",
+"amount": 5.0,
+"notes": "Recarga de Metro"
+},
+{
+"date": "2026-08-16",
+"cat": "Ocio",
+"amount": 5.0,
+"notes": "100 Montaditos con Charo"
+},
+{
+"date": "2026-08-16",
+"cat": "Ocio",
+"amount": 31,
+"notes": "Alcohol Feria"
+},
+{
+"date": "2026-08-16",
+"cat": "Extras",
+"amount": 1.4,
+"notes": "Autobús a la Feria"
+},
+{
+"date": "2026-08-17",
+"cat": "Alimentación",
+"amount": 14.19,
+"notes": "Compra de comida y alcohol con Charo"
+},
+{
+"date": "2026-08-18",
+"cat": "Alimentación",
+"amount": 4.0,
+"notes": "Solo recuerdo que fue compra en Super"
+},
+{
+"date": "2026-08-19",
+"cat": "Formación",
+"amount": 5.75,
+"notes": "ChatGPT a Tristán"
+},
+{
+"date": "2026-08-20",
+"cat": "Ocio",
+"amount": 27.45,
+"notes": "Quintonería invitando a Israel"
+},
+{
+"date": "2026-08-22",
+"cat": "Ocio",
+"amount": 2.85,
+"notes": "Tinto de Verano Mercadona"
+},
+{
+"date": "2026-08-22",
+"cat": "Alimentación",
+"amount": 5.5,
+"notes": "Kebab Calle Cómpeta"
+},
+{
+"date": "2026-08-24",
+"cat": "Ocio",
+"amount": 2.6,
+"notes": "Cerveza con el Isra"
+},
+{
+"date": "2026-08-24",
+"cat": "Ocio",
+"amount": 3.9,
+"notes": "Tinto de Verano Mercadona"
+},
+{
+"date": "2026-08-24",
+"cat": "Prestamos",
+"amount": 6.5,
+"notes": "Vape Israel"
+},
+{
+"date": "2026-08-25",
+"cat": "Alimentación",
+"amount": 10.04,
+"notes": "Maskom"
+},
+{
+"date": "2026-08-27",
+"cat": "Ocio",
+"amount": 2.2,
+"notes": "Cerveza"
+},
+{
+"date": "2026-08-28",
+"cat": "Estilo de Vida",
+"amount": 5.0,
+"notes": "Recarga de Metro"
+},
+{
+"date": "2026-08-29",
+"cat": "Ocio",
+"amount": 2.2,
+"notes": "Cerveza"
+},
+{
+"date": "2026-08-29",
+"cat": "Ocio",
+"amount": 3.67,
+"notes": "Comida y Tinto en Casa de Arturo"
+},
+{
+"date": "2026-08-31",
+"cat": "Estilo de Vida",
+"amount": 5.0,
+"notes": "Recarga de Metro"
+},
+{
+"date": "2026-08-31",
+"cat": "Ocio",
+"amount": 3.95,
+"notes": " Tinto con Israel"
+},
+{
+"date": "2026-09-01",
+"cat": "Estilo de Vida",
+"amount": 24.99,
+"notes": "Gimnasio Vals"
+},
+{
+"date": "2026-09-01",
+"cat": "Extras",
+"amount": 2.0,
+"notes": "No recuerdo, Fue en un Mercado"
+},
+{
+"date": "2026-09-01",
+"cat": "Ocio",
+"amount": 2.85,
+"notes": "Tinto con Israel"
+},
+{
+"date": "2026-09-02",
+"cat": "Ocio",
+"amount": 8.35,
+"notes": "Comida y Alcohol con Charo"
+},
+{
+"date": "2026-09-03",
+"cat": "Alimentación",
+"amount": 2.0,
+"notes": "Monster"
+},
+{
+"date": "2026-09-03",
+"cat": "Estilo de Vida",
+"amount": 2.49,
+"notes": "Amazon Prime"
+},
+{
+"date": "2026-09-04",
+"cat": "Ocio",
+"amount": 4.6,
+"notes": "Cervezas con Charo"
+},
+{
+"date": "2026-09-04",
+"cat": "Alimentación",
+"amount": 14.0,
+"notes": "KFC con Charo"
+},
+{
+"date": "2026-09-06",
+"cat": "Estilo de Vida",
+"amount": 5.0,
+"notes": "Recarga de Metro"
+},
+{
+"date": "2026-09-06",
+"cat": "Alimentación",
+"amount": 11.0,
+"notes": "Kebab con Charo"
+},
+{
+"date": "2026-09-07",
+"cat": "Ocio",
+"amount": 3.8,
+"notes": "Tinto"
+},
+{
+"date": "2026-09-09",
+"cat": "Alimentación",
+"amount": 2.9,
+"notes": "Pizza"
+},
+{
+"date": "2026-09-09",
+"cat": "Ocio",
+"amount": 2.0,
+"notes": "Cerveza"
+},
+{
+"date": "2026-09-10",
+"cat": "Alimentación",
+"amount": 6.05,
+"notes": "Desayuno con Charo"
+},
+{
+"date": "2026-09-10",
+"cat": "Ocio",
+"amount": 4.4,
+"notes": "Cerveza"
+},
+{
+"date": "2026-09-11",
+"cat": "Ocio",
+"amount": 2.2,
+"notes": "Cerveza"
+},
+{
+"date": "2026-09-11",
+"cat": "Extras",
+"amount": 74.85,
+"notes": "Teclado y Ratón"
+},
+{
+"date": "2026-09-14",
+"cat": "Estilo de Vida",
+"amount": 5.0,
+"notes": "Recarga de Metro"
+},
+{
+"date": "2026-09-14",
+"cat": "Ocio",
+"amount": 2.4,
+"notes": "Cerveza"
+},
+{
+"date": "2026-09-14",
+"cat": "Ocio",
+"amount": 2.85,
+"notes": "Tinto"
+},
+{
+"date": "2026-09-15",
+"cat": "Ocio",
+"amount": 2.2,
+"notes": "Cerveza"
+},
+{
+"date": "2026-09-15",
+"cat": "Alimentación",
+"amount": 6.94,
+"notes": "Maskom"
+},
+{
+"date": "2026-09-15",
+"cat": "Formación",
+"amount": 5.75,
+"notes": "ChatGPT a Tristán"
+},
+{
+"date": "2026-09-16",
+"cat": "Ocio",
+"amount": 3.8,
+"notes": "Tinto"
+},
+{
+"date": "2026-09-17",
+"cat": "Ocio",
+"amount": 1.2,
+"notes": "Cerveza"
+},
+{
+"date": "2026-09-18",
+"cat": "Ocio",
+"amount": 1.2,
+"notes": "Cerveza"
+},
+{
+"date": "2026-09-18",
+"cat": "Alimentación",
+"amount": 16.0,
+"notes": "Bizum a Charo"
+},
+{
+"date": "2026-09-18",
+"cat": "Alimentación",
+"amount": 9.29,
+"notes": "Maskom"
+},
+{
+"date": "2026-09-18",
+"cat": "Ocio",
+"amount": 1.0,
+"notes": "Cerveza"
+},
+{
+"date": "2026-09-19",
+"cat": "Ocio",
+"amount": 2.2,
+"notes": "Cerveza"
+},
+{
+"date": "2026-09-21",
+"cat": "Ocio",
+"amount": 5.0,
+"notes": "Tinto en el 100 Montaditos"
+},
+{
+"date": "2026-09-21",
+"cat": "Ocio",
+"amount": 1.0,
+"notes": "Cerveza"
+},
+{
+"date": "2026-09-22",
+"cat": "Ocio",
+"amount": 1.2,
+"notes": "Cerveza"
+},
+{
+"date": "2026-09-22",
+"cat": "Ocio",
+"amount": 2.91,
+"notes": "Tinto"
+},
+{
+"date": "2026-09-23",
+"cat": "Ocio",
+"amount": 1.2,
+"notes": "Cerveza"
+},
+{
+"date": "2026-09-25",
+"cat": "Estilo de Vida",
+"amount": 5.0,
+"notes": "Recarga de Metro"
+},
+{
+"date": "2026-09-25",
+"cat": "Ocio",
+"amount": 6.24,
+"notes": "Tinto y Batido"
+},
+{
+"date": "2026-09-26",
+"cat": "Alimentación",
+"amount": 1.55,
+"notes": "Café"
+},
+{
+"date": "2026-09-26",
+"cat": "Prestamos",
+"amount": 13.07,
+"notes": "Chalecos Amazon - Papá"
+},
+{
+"date": "2026-09-26",
+"cat": "Prestamos",
+"amount": 9.26,
+"notes": "Soldador Miravia - Papá"
+},
+{
+"date": "2026-09-26",
+"cat": "Ocio",
+"amount": 1.2,
+"notes": "Cerveza"
+},
+{
+"date": "2026-09-27",
+"cat": "Alimentación",
+"amount": 9.0,
+"notes": "Telepizza con Charo"
+},
+{
+"date": "2026-09-27",
+"cat": "Prestamos",
+"amount": 15.95,
+"notes": "Bomba a Presión"
+},
+{
+"date": "2026-09-27",
+"cat": "Ocio",
+"amount": 1.0,
+"notes": "Cerveza"
+},
+{
+"date": "2026-09-27",
+"cat": "Extras",
+"amount": 10.09,
+"notes": "Regalo Pendientes a Charo"
+},
+{
+"date": "2026-09-28",
+"cat": "Alimentación",
+"amount": 1.5,
+"notes": "Café"
+},
+{
+"date": "2026-09-28",
+"cat": "Alimentación",
+"amount": 5.5,
+"notes": "Kebab"
+},
+{
+"date": "2026-09-29",
+"cat": "Ocio",
+"amount": 1.2,
+"notes": "Cerveza"
+},
+{
+"date": "2026-09-29",
+"cat": "Servicios Personales",
+"amount": 12.5,
+"notes": "Pelarme Monty"
+},
+{
+"date": "2026-09-30",
+"cat": "Alimentación",
+"amount": 9.0,
+"notes": "To Good To Go con Charo"
+},
+{
+"date": "2026-10-01",
+"cat": "Estilo de Vida",
+"amount": 24.99,
+"notes": "Gimnasio Vals"
+},
+{
+"date": "2026-10-01",
+"cat": "Ocio",
+"amount": 1.9,
+"notes": "Tinto"
+},
+{
+"date": "2026-10-02",
+"cat": "Alimentación",
+"amount": 1.5,
+"notes": "Café"
+},
+{
+"date": "2026-10-03",
+"cat": "Estilo de Vida",
+"amount": 2.49,
+"notes": "Amazon Prime"
+},
+{
+"date": "2026-10-03",
+"cat": "Alimentación",
+"amount": 1.5,
+"notes": "Café"
+}
+],
+"ingresos": [
+{
+"date": "2026-04-13",
+"source": "Tita Ana por mi cumpleaños",
+"amount": 20.0
+},
+{
+"date": "2026-04-28",
+"source": "Mamá - devolución prestamos",
+"amount": 170.0
+},
+{
+"date": "2026-04-28",
+"source": "Mamá - extra",
+"amount": 30.0
+},
+{
+"date": "2026-05-01",
+"source": "Interés Trade Republic",
+"amount": 0.14
+},
+{
+"date": "2026-05-24",
+"source": "Devolución parte del prestamo mamá",
+"amount": 2.0
+},
+{
+"date": "2026-05-27",
+"source": "Devolución del prestamo papá + Extra",
+"amount": 7.09
+},
+{
+"date": "2026-05-27",
+"source": "Papá - Extra",
+"amount": 2.91
+},
+{
+"date": "2026-06-01",
+"source": "Interés Trade Republic",
+"amount": 0.21
+},
+{
+"date": "2026-06-03",
+"source": "Interés MyInvestor",
+"amount": 0.11
+},
+{
+"date": "2026-06-03",
+"source": "Mamá - devolución prestamos",
+"amount": 98.0
+},
+{
+"date": "2026-06-03",
+"source": "Mamá - Extra",
+"amount": 2.0
+},
+{
+"date": "2026-06-10",
+"source": "Promoción Amigo MyInvestor",
+"amount": 20.25
+},
+{
+"date": "2026-06-19",
+"source": "Cervezas Andrea y Victoria",
+"amount": 5.0
+},
+{
+"date": "2026-06-25",
+"source": "Mamá - Extra",
+"amount": 100.0
+},
+{
+"date": "2026-06-27",
+"source": "Papá - Extra",
+"amount": 300.0
+},
+{
+"date": "2026-07-01",
+"source": "Interés Trade Republic",
+"amount": 0.16
+},
+{
+"date": "2026-07-03",
+"source": "Interés MyInvestor",
+"amount": 0.11
+},
+{
+"date": "2026-07-03",
+"source": "Papá - Extra",
+"amount": 20.0
+},
+{
+"date": "2026-07-07",
+"source": "Devolución Abuela pizzas Ángel Domino's",
+"amount": 16.97
+},
+{
+"date": "2026-07-07",
+"source": "Abuela - Extra",
+"amount": 3.13
+},
+{
+"date": "2026-07-09",
+"source": "Abuela Pintar Cuarto",
+"amount": 100.0
+},
+{
+"date": "2026-07-11",
+"source": "Papá - Extra",
+"amount": 100.0
+},
+{
+"date": "2026-07-23",
+"source": "Papá - Bizum",
+"amount": 100.0
+},
+{
+"date": "2026-07-28",
+"source": "Papá - Físico",
+"amount": 100.0
+},
+{
+"date": "2026-08-01",
+"source": "Interés Trade Republic",
+"amount": 0.53
+},
+{
+"date": "2026-08-02",
+"source": "Cerveza Isra",
+"amount": 2.5
+},
+{
+"date": "2026-08-02",
+"source": "Devolución viaje Isra a Marbella",
+"amount": 20.0
+},
+{
+"date": "2026-08-02",
+"source": "Pago del 100 montaditos",
+"amount": 8.5
+},
+{
+"date": "2026-08-03",
+"source": "Interés MyInvestor",
+"amount": 0.06
+},
+{
+"date": "2026-08-25",
+"source": "Israel - Devolución Vape",
+"amount": 6.5
+},
+{
+"date": "2026-08-25",
+"source": "Israel - Extra",
+"amount": 8.5
+},
+{
+"date": "2026-08-26",
+"source": "Mamá - Extra",
+"amount": 100.0
+},
+{
+"date": "2026-08-26",
+"source": "Papá - Extra",
+"amount": 100.0
+},
+{
+"date": "2026-09-01",
+"source": "Interés Trade Republic",
+"amount": 0.26
+},
+{
+"date": "2026-09-03",
+"source": "Interés MyInvestor",
+"amount": 0.01
+},
+{
+"date": "2026-09-25",
+"source": "Mamá - Extra",
+"amount": 100.0
+},
+{
+"date": "2026-09-25",
+"source": "Papá - Extra",
+"amount": 200.0
+},
+{
+"date": "2026-09-26",
+"source": "Papá - Devolución Chalecos y Soldador",
+"amount": 22.33
+},
+{
+"date": "2026-09-27",
+"source": "Papá - Extra",
+"amount": 50.0
+},
+{
+"date": "2026-09-27",
+"source": "Mamá - Extra",
+"amount": 45.0
+},
+{
+"date": "2026-09-27",
+"source": "Papá - Devolución Bomba a Presión",
+"amount": 15.95
+},
+{
+"date": "2026-09-29",
+"source": "Abuelo - Extra",
+"amount": 50.0
+},
+{
+"date": "2026-10-01",
+"source": "Abuela - Extra",
+"amount": 50.0
+}
+],
+"prestamos": [
+{
+"date": "2026-04-11",
+"person": "Mamá",
+"concept": "Abogados",
+"amount": 50.0,
+"repaid": 50.0
+},
+{
+"date": "2026-04-18",
+"person": "Mamá",
+"concept": "Comprar comida",
+"amount": 20.0,
+"repaid": 20.0
+},
+{
+"date": "2026-04-20",
+"person": "Mamá",
+"concept": "Comprar comida",
+"amount": 50.0,
+"repaid": 50.0
+},
+{
+"date": "2026-04-23",
+"person": "Mamá",
+"concept": "Comprar comida",
+"amount": 50.0,
+"repaid": 50.0
+},
+{
+"date": "2026-05-10",
+"person": "Papá",
+"concept": "Cargador Smartwatch",
+"amount": 7.09,
+"repaid": 7.09
+},
+{
+"date": "2026-05-16",
+"person": "Mamá",
+"concept": "Comprar comida",
+"amount": 45.09,
+"repaid": 45.09
+},
+{
+"date": "2026-05-23",
+"person": "Mamá",
+"concept": "Comprar comida",
+"amount": 50.0,
+"repaid": 50.0
+},
+{
+"date": "2026-07-07",
+"person": "Abuela",
+"concept": "Pizza Domino's Ángel",
+"amount": 16.97,
+"repaid": 16.97
+},
+{
+"date": "2026-07-24",
+"person": "Israel",
+"concept": "Viaje a Marbella",
+"amount": 20.0,
+"repaid": 20.0
+},
+{
+"date": "2026-07-24",
+"person": "Israel",
+"concept": "Vape",
+"amount": 6.5,
+"repaid": 6.5
+},
+{
+"date": "2026-09-26",
+"person": "Papá",
+"concept": "Chalecos Amazon",
+"amount": 13.07,
+"repaid": 13.07
+},
+{
+"date": "2026-09-26",
+"person": "Papá",
+"concept": "Soldador Miravia",
+"amount": 9.26,
+"repaid": 9.26
+}
+],
+"historico": [
+{
+"date": "2026-06-11",
+"liquid": 295.25,
+"msci": 99.72,
+"btc": 45.07,
+"total": 444.7
+},
+{
+"date": "2026-07-03",
+"liquid": 505.17,
+"msci": 202.75,
+"btc": 44.85,
+"total": 763.54
+},
+{
+"date": "2026-08-12",
+"liquid": 484.89,
+"msci": 309.88,
+"btc": 45.76,
+"total": 872.82
+},
+{
+"date": "2026-09-11",
+"liquid": 412.69,
+"msci": 303.44,
+"btc": 55.56,
+"total": 827.45
+},
+{
+"date": "2026-10-02",
+"liquid": 642.02,
+"msci": 309.2,
+"btc": 63.54,
+"total": 1098.94
+}
+]
+}
