@@ -111,17 +111,27 @@ jobs:
             release/*.exe
 
   publicar:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [android, windows]
+    # Publica (o actualiza) la Release vX.Y.Z según la versión de package.json en cada push a main o etiqueta
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    needs: [android, windows, android-emulador]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with: { path: artefactos, merge-multiple: true }
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ steps.v.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: Finanzas ${{ steps.v.outputs.version }}
+          make_latest: true
           files: |
-            artefactos/Finanzas-*.apk
-            artefactos/*.exe
+            artefactos/Finanzas-${{ steps.v.outputs.version }}.apk
+            artefactos/Finanzas-Instalador-*.exe
+            artefactos/Finanzas-Portable-*.exe
           body: |
-            Descarga para **Android** el archivo `Finanzas-x.y.z.apk` y para **Windows** `Finanzas-Instalador-x.y.z.exe` (o la versión portable).
-            Consulta la guía en docs/GUIA.md.
+            **Android:** instala `Finanzas-${{ steps.v.outputs.version }}.apk`.
+            **Windows 11:** `Finanzas-Instalador-${{ steps.v.outputs.version }}.exe` (o la versión portable).
+            Guía de instalación, Syncthing y copias de seguridad: [docs/GUIA.md](https://github.com/${{ github.repository }}/blob/main/docs/GUIA.md)
