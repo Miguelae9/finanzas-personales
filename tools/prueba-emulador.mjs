@@ -7,6 +7,21 @@ import { writeFileSync } from 'node:fs';
 const fase = process.env.FASE ?? 'inicial';
 const fail = (m) => { console.log('FALLO:', m); process.exit(1); };
 const adb = (c) => execSync(`adb shell ${c}`).toString();
+// pulsa un elemento nativo (fuera del WebView) buscando su texto con uiautomator
+async function tapText(re, timeout = 20000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < timeout) {
+    try {
+      execSync('adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1');
+      const xml = execSync('adb shell cat /sdcard/ui.xml').toString();
+      for (const m of xml.matchAll(/<node [^>]*?text="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/g)) {
+        if (re.test(m[1])) { const x = (+m[2] + +m[4]) >> 1, y = (+m[3] + +m[5]) >> 1; execSync(`adb shell input tap ${x} ${y}`); console.log('pulsado', m[1]); return; }
+      }
+    } catch { /* reintentar */ }
+    await new Promise(r => setTimeout(r, 1000));
+  }
+  throw new Error('no encontrado en pantalla: ' + re);
+}
 const [device] = await android.devices();
 if (!device) fail('no hay emulador');
 let page;
@@ -39,10 +54,10 @@ if (fase === 'inicial') {
   await page.getByRole('button', { name: 'Elegir carpeta' }).click();
   await page.waitForTimeout(4000);
   execSync('adb exec-out screencap -p > emulador/04-selector.png');
-  await device.tap({ text: /use this folder|usar esta carpeta/i }, { timeout: 20000 });
+  await tapText(/use this folder|usar esta carpeta/i);
   await page.waitForTimeout(1500);
   execSync('adb exec-out screencap -p > emulador/05-permiso.png');
-  await device.tap({ text: /^(allow|permitir)$/i }, { timeout: 20000 });
+  await tapText(/^(allow|permitir)$/i);
   await page.waitForTimeout(5000);
   const i1 = await info();
   console.log('tras elegir', JSON.stringify(i1.folder));
