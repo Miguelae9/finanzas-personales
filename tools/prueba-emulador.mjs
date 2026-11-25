@@ -1,11 +1,12 @@
 // Se conecta al WebView de la app en el emulador (CDP) y comprueba el flujo básico.
-import { chromium } from 'playwright';
+import { _android as android } from 'playwright';
 const fase = process.env.FASE ?? 'inicial';
 const fail = (m) => { console.log('FALLO:', m); process.exit(1); };
-let browser;
-for (let i = 0; i < 10 && !browser; i++) { try { browser = await chromium.connectOverCDP('http://localhost:9222'); } catch { await new Promise(r => setTimeout(r, 2000)); } }
-if (!browser) fail('no se pudo conectar al WebView');
-const page = browser.contexts()[0].pages()[0];
+const [device] = await android.devices();
+if (!device) fail('no hay emulador');
+let page;
+try { const wv = await device.webView({ pkg: 'es.miguelae9.finanzas' }, { timeout: 60000 }); page = await wv.page(); }
+catch (e) { fail('no se pudo conectar al WebView: ' + e.message); }
 await page.waitForFunction(() => !!window.__finanzas, null, { timeout: 30000 });
 const info = await page.evaluate(async () => ({ ua: navigator.userAgent, w: innerWidth, sw: document.documentElement.scrollWidth, folder: await window.__finanzas.folder.status(), kind: window.__finanzas.folder.kind, txs: window.__finanzas.store.list('tx').map(t => t.notes) }));
 console.log(fase, JSON.stringify(info));
@@ -33,4 +34,5 @@ if (fase === 'inicial') {
   if (!info.txs.includes('Prueba emulador')) fail('el gasto no sigue tras reiniciar la app');
 }
 console.log('OK', fase);
+await device.close().catch(() => {});
 process.exit(0);
