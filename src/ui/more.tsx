@@ -10,10 +10,13 @@ import { demoOps } from '../core/demo';
 import { uid } from '../core/store';
 import { fileIO, platform } from '../platform/folders';
 import { BACKUP_DIR } from '../core/sync';
+import { THEMES } from './themes';
+import { ocioCandidates } from '../core/alcohol';
 
 export function More() {
   const { go } = useApp();
   const items: Array<[string, string, string, string]> = [
+    ['apariencia', '🎨', 'Apariencia', 'Tema, modo discreto y avisos de este dispositivo'],
     ['sincronizacion', '🔄', 'Sincronización', 'Carpeta de Syncthing y estado'],
     ['objetivos', '🎯', 'Objetivos', '15 % líquido · 75 % fondos · 10 % ETFs y otros'],
     ['historico', '🗓️', 'Histórico', 'Fotos del patrimonio por fecha'],
@@ -26,6 +29,51 @@ export function More() {
       <div className="card"><div className="list">{items.map(([k, i, t, s]) => (
         <button className="item" key={k} onClick={() => go(k)}><div className="ico">{i}</div><div className="grow"><div className="t">{t}</div><div className="s">{s}</div></div><span className="dim">›</span></button>
       ))}</div></div>
+    </>
+  );
+}
+
+// ================= APARIENCIA =================
+export function Appearance() {
+  const { prefs, setPrefs, toast } = useApp();
+  const [days, setDays] = useState(String(prefs.staleDays));
+  return (
+    <>
+      <h1 className="page-title">Apariencia</h1>
+      <p className="small muted" style={{ marginTop: -6 }}>Estos ajustes son solo de este dispositivo: el móvil y el PC pueden tener temas distintos.</p>
+      <div className="card">
+        <h2>Tema</h2>
+        <div className="themegrid" role="radiogroup" aria-label="Tema">
+          {THEMES.map(t => (
+            <button key={t.id} role="radio" aria-checked={prefs.theme === t.id} className={`themecard ${prefs.theme === t.id ? 'on' : ''}`} onClick={() => setPrefs({ theme: t.id })}
+              style={{ background: t.v.bg, borderColor: prefs.theme === t.id ? t.v.a1 : t.v.line, color: t.v.text }}>
+              <div className="tprev" style={{ background: t.v.card, borderColor: t.v.line }}>
+                <div style={{ color: t.v.muted, fontSize: '.65rem', fontWeight: 700 }}>PATRIMONIO</div>
+                <div style={{ color: t.v.text, fontWeight: 900, fontSize: '1.05rem' }} className="num">1.093,94 €</div>
+                <div className="row" style={{ gap: 4, marginTop: 6 }}>
+                  {[t.v.charts?.[0] ?? t.v.a1, t.v.charts?.[1] ?? t.v.a2, t.v.charts?.[2] ?? t.v.c3, t.v.charts?.[3] ?? t.v.c4].map((c, i) => <span key={i} style={{ background: c, height: 8, flex: 1, borderRadius: 4 }} />)}
+                </div>
+                <div style={{ marginTop: 8, height: 22, borderRadius: 7, background: `linear-gradient(135deg, ${t.v.a2}, ${t.v.btn2})` }} />
+              </div>
+              <div className="tname">{prefs.theme === t.id ? '✓ ' : ''}{t.name}</div>
+              <div className="tdesc" style={{ color: t.v.muted }}>{t.desc}</div>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="cols2">
+        <div className="card">
+          <h2>Modo discreto</h2>
+          <p className="small muted" style={{ marginTop: 0 }}>Oculta los importes (•••• €) para abrir la app delante de otras personas. También puedes activarlo con el botón 👁 de arriba.</p>
+          <button className={`btn ${prefs.hidden ? 'cyan' : ''}`} aria-pressed={prefs.hidden} onClick={() => setPrefs({ hidden: !prefs.hidden })}>{prefs.hidden ? '🙈 Importes ocultos' : '👁 Importes visibles'}</button>
+        </div>
+        <div className="card">
+          <h2>Aviso de valores antiguos</h2>
+          <p className="small muted" style={{ marginTop: 0 }}>Te aviso en Inicio cuando una inversión lleve más de estos días sin actualizar su valor.</p>
+          <div className="row"><input className="in num" inputMode="numeric" value={days} onChange={e => setDays(e.target.value.replace(/\D/g, ''))} aria-label="Días" style={{ maxWidth: 110 }} /><span>días</span>
+            <button className="btn sm" onClick={() => { const n = Math.max(1, Math.min(365, Number(days) || 15)); setDays(String(n)); setPrefs({ staleDays: n }); toast('Aviso guardado'); }}>Guardar</button></div>
+        </div>
+      </div>
     </>
   );
 }
@@ -103,11 +151,14 @@ export function Categories() {
     <div className="card">
       <div className="row between"><h2>{title}</h2><button className="btn sm cyan" onClick={() => open({ kind: 'category', type: kind })}>+ Nueva</button></div>
       <div className="list">{l.categories.filter(c => c.kind === kind).map(c => (
-        <button className="item" key={c.id} onClick={() => open({ kind: 'category', id: c.id })}><div className="ico">{c.icon}</div><div className="grow"><div className="t">{c.name} {c.archived && <span className="badge">oculta</span>}</div><div className="s">{c.examples}</div></div></button>
+        <button className="item" key={c.id} onClick={() => open({ kind: 'category', id: c.id })}><div className="ico">{c.icon}</div><div className="grow"><div className="t">{c.name} {c.archived && <span className="badge">oculta</span>}</div><div className="s">{c.examples}</div>{c.budgetCents ? <div className="s">Presupuesto: <span className="num">{formatEuro(c.budgetCents)}</span>/mes</div> : null}</div></button>
       ))}</div>
     </div>
   );
-  return <><h1 className="page-title">Categorías</h1><div className="cols2">{sect('gasto', 'Gastos')}{sect('ingreso', 'Ingresos')}</div></>;
+  const oc = ocioCandidates(l);
+  return <><h1 className="page-title">Categorías</h1>
+    {oc.likely.length + oc.others.length > 0 && <div className="card row between wrap"><span className="small">🍺 ¿Tienes gastos de Ocio que en realidad eran de Alcohol? ({oc.likely.length} lo parecen)</span><button className="btn sm cyan" onClick={() => open({ kind: 'alcohol' })}>Revisar</button></div>}
+    <div className="cols2">{sect('gasto', 'Gastos')}{sect('ingreso', 'Ingresos')}</div></>;
 }
 
 // ================= SINCRONIZACIÓN =================

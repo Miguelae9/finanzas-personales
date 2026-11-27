@@ -161,6 +161,26 @@ export class Ledger {
     return [...m.entries()].map(([id, cents]) => ({ id, cat: this.category(id), cents })).sort((a, b) => b.cents - a.cents);
   }
 
+  /** Presupuestos del mes que contiene `day`: gastado frente a presupuesto por categoría. */
+  budgets(day: ISODate = today()) {
+    const from = day.slice(0, 8) + '01';
+    const [y, m] = day.split('-').map(Number);
+    const last = new Date(y, m, 0).getDate();
+    const to = day.slice(0, 8) + String(last).padStart(2, '0');
+    const spent = new Map(this.expenseByCategory(from, to).map(r => [r.id, r.cents]));
+    return this.categories.filter(c => c.kind === 'gasto' && (c.budgetCents ?? 0) > 0).map(c => {
+      const s = spent.get(c.id) ?? 0; const b = c.budgetCents!;
+      return { cat: c, spent: s, budget: b, left: b - s, pct: (s / b) * 100 };
+    }).sort((a, b) => b.pct - a.pct);
+  }
+
+  /** Inversiones con unidades cuya última valoración es más antigua que `days` días. */
+  staleValuations(days: number, ref: ISODate = today()) {
+    const limit = addDays(ref, -days);
+    return this.positionStates().filter(s => s.units > 0n && (!s.priceDate || s.priceDate < limit))
+      .map(s => ({ ...s, age: s.priceDate ? Math.round((Date.parse(ref) - Date.parse(s.priceDate)) / 864e5) : null }));
+  }
+
   monthly(months: number, end: ISODate = today()) {
     const out: { key: string; from: ISODate; to: ISODate; income: Cents; expense: Cents }[] = [];
     const [y, m] = end.split('-').map(Number);

@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react';
 import { useApp } from './ctx';
 import { SheetHost } from './forms';
 import { Home, Movements, Wealth, Charts } from './pages';
-import { More, Targets, History, Categories, SyncPage, DataPage } from './more';
+import { More, Targets, History, Categories, SyncPage, DataPage, Appearance } from './more';
 import { relTime } from './components';
 import { demoOps } from '../core/demo';
 
 const NAV: Array<[string, string, string]> = [['inicio', '🏠', 'Inicio'], ['movimientos', '📋', 'Movimientos'], ['patrimonio', '💼', 'Patrimonio'], ['graficos', '📊', 'Gráficos'], ['mas', '⚙️', 'Más']];
-const SUB: Record<string, string> = { sincronizacion: 'mas', objetivos: 'mas', historico: 'mas', categorias: 'mas', datos: 'mas' };
+const SUB: Record<string, string> = { apariencia: 'mas', sincronizacion: 'mas', objetivos: 'mas', historico: 'mas', categorias: 'mas', datos: 'mas' };
 
 function SyncPill() {
   const { app, go, syncing } = useApp();
@@ -17,6 +17,11 @@ function SyncPill() {
   const cls = !st?.configured ? 'off' : !st.ok || conflicts || app.meta.lastError ? 'warn' : 'ok';
   const txt = syncing ? 'Sincronizando…' : !st?.configured ? 'Sin sincronizar' : conflicts ? `${conflicts} conflicto${conflicts > 1 ? 's' : ''}` : !st.ok ? 'Sin acceso a carpeta' : `Act. ${relTime(app.meta.lastApplied?.at ?? app.meta.lastCheck)}`;
   return <button className="syncpill" onClick={() => go('sincronizacion')} aria-label={`Sincronización: ${txt}`} data-testid="syncpill"><span className={`dot ${cls}`} />{txt}</button>;
+}
+
+function EyeBtn() {
+  const { prefs, setPrefs } = useApp();
+  return <button className="iconbtn" aria-pressed={prefs.hidden} aria-label={prefs.hidden ? 'Mostrar importes' : 'Ocultar importes (modo discreto)'} title={prefs.hidden ? 'Mostrar importes' : 'Ocultar importes'} onClick={() => setPrefs({ hidden: !prefs.hidden })}>{prefs.hidden ? '🙈' : '👁'}</button>;
 }
 
 function Welcome({ done }: { done: () => void }) {
@@ -56,6 +61,7 @@ export function App() {
       case 'categorias': return <Categories />;
       case 'sincronizacion': return <SyncPage />;
       case 'datos': return <DataPage />;
+      case 'apariencia': return <Appearance />;
       default: return <Home />;
     }
   })();
@@ -68,12 +74,12 @@ export function App() {
           <button className="btn primary block" onClick={() => open({ kind: 'tx', type: 'gasto' })}>➖ Nuevo gasto</button>
           <button className="btn cyan block" onClick={() => open({ kind: 'tx', type: 'ingreso' })}>➕ Nuevo ingreso</button>
         </div>
-        <div className="foot"><SyncPill /></div>
+        <div className="foot row" style={{ gap: 8 }}><EyeBtn /><SyncPill /></div>
       </nav>
       <main className="main">
         <div className="topbar">
           {SUB[page] ? <button className="btn sm ghost" onClick={() => go('mas')}>‹ Más</button> : <div className="brand">Finanzas</div>}
-          <SyncPill />
+          <div className="row" style={{ gap: 8 }}><EyeBtn /><SyncPill /></div>
         </div>
         {body}
       </main>

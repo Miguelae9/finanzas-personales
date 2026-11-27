@@ -67,6 +67,7 @@ export interface Category {
   examples: string;
   archived?: boolean;
   order: number;
+  budgetCents?: Cents; // presupuesto mensual opcional (solo gastos)
 }
 
 export interface Targets { liquidBp: number; fundsBp: number; otherBp: number } // puntos básicos (1500 = 15 %)

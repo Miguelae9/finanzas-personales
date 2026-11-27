@@ -5,6 +5,7 @@ import raw from './demo-data.json';
 import type { Op, Tx, Loan, Account, Position, Valuation, Snapshot } from './types';
 import { addDays } from './types';
 import { parseEuro, priceFrom, parseDec, decToString } from './money';
+import { isAlcohol } from './alcohol';
 
 export const DEMO_CUTOFF = '2026-10-04';
 const HLC = '000000000000001:0000:demo';
@@ -18,6 +19,7 @@ function expenseCat(cat: string, notes: string) {
   if (/amazon prime/i.test(notes)) return 'cat-suscripciones';
   if (/metro/i.test(notes)) return 'cat-transporte';
   if (/crema solar/i.test(notes)) return 'cat-salud';
+  if (cat === 'Ocio' && isAlcohol(notes)) return 'cat-alcohol';
   return CAT_MAP[cat] ?? 'cat-extras';
 }
 function incomeCat(src: string) {

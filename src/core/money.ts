@@ -49,7 +49,13 @@ export function parseEuro(input: string | number | null | undefined): Cents | nu
 
 const fmt = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' as unknown as boolean });
 
-export function formatEuro(cents: Cents, opts: { sign?: boolean } = {}): string {
+// Modo discreto: oculta los importes en pantalla (no afecta a datos, CSV ni copias)
+let hidden = false;
+export function setHiddenAmounts(v: boolean) { hidden = v; }
+export const amountsHidden = () => hidden;
+
+export function formatEuro(cents: Cents, opts: { sign?: boolean; force?: boolean } = {}): string {
+  if (hidden && !opts.force) return '•••• €';
   const v = fmt.format(Math.abs(cents) / 100);
   const sign = cents < 0 ? '−' : opts.sign && cents > 0 ? '+' : '';
   return `${sign}${v} €`;

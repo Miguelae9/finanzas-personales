@@ -76,7 +76,7 @@ check(JSON.stringify(va) === JSON.stringify(vb), `tras el conflicto ambos quedan
 for (const d of [A, B]) { await d.win.evaluate(() => { location.hash = 'inicio'; }); await d.win.waitForTimeout(400); }
 check(await A.win.getByText(/Se resolvió un conflicto/).isVisible(), 'A avisa del conflicto');
 check(await B.win.getByText(/Se resolvió un conflicto/).isVisible(), 'B avisa del conflicto');
-await A.win.getByRole('button', { name: 'Revisar' }).click();
+await A.win.getByRole('alert').filter({ hasText: 'conflicto' }).getByRole('button', { name: 'Revisar' }).click();
 await A.win.screenshot({ path: `${out}/a-conflicto.png` });
 await A.win.getByRole('button', { name: 'Usar la descartada' }).click();
 await A.win.waitForTimeout(1500);
@@ -86,6 +86,9 @@ await syncthing(syncA, syncB); await syncUI(B.win);
 check(await B.win.evaluate(i => window.__finanzas.store.get('tx', i).notes, id) === chosen, 'B recibe la elección');
 check(!(await B.win.getByText(/Se resolvió un conflicto/).isVisible()), 'el aviso desaparece también en B');
 
+await A.win.getByRole('button', { name: /Nuevo gasto/ }).click(); await A.win.waitForTimeout(300);
+await A.win.locator('input[type=date]').first().screenshot({ path: `${out}/fecha-es.png` }); await A.win.keyboard.press('Escape');
+check((await A.win.evaluate(() => navigator.language)).startsWith('es'), `idioma de la app de escritorio: ${await A.win.evaluate(() => navigator.language)}`);
 // 4) reabrir la app: datos y carpeta se conservan
 await A.app.close();
 A = await launch(userA, syncA); await A.win.waitForTimeout(800);

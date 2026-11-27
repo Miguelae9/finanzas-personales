@@ -1,7 +1,7 @@
 {
   "name": "finanzas-personales",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Control financiero personal offline con sincronización por Syncthing",
   "author": "Miguelae9",
   "type": "module",

@@ -269,3 +269,53 @@ describe('copia completa', () => {
     expect(() => parseBackup('{"x":1}')).toThrow();
   });
 });
+
+describe('v1.1: Alcohol, presupuestos y valoraciones', () => {
+  it('Alcohol existe desde el inicio y Ocio cambia sus ejemplos sin duplicar', async () => {
+    const A = await mk();
+    const l = new Ledger(A.store);
+    expect(l.category('cat-alcohol')?.name).toBe('Alcohol');
+    expect(l.category('cat-ocio')?.examples).toMatch(/sin alcohol/);
+    expect(l.categories.filter(c => c.name === 'Ocio')).toHaveLength(1);
+    expect(A.store.openConflicts()).toHaveLength(0);
+  });
+  it('la reclasificación es determinista: hecha en dos dispositivos no crea conflictos ni duplicados', async () => {
+    const { mkdtempSync } = await import('node:fs');
+    const dA = mkdtempSync(path.join(tmpdir(), 'alcA-')), dB = mkdtempSync(path.join(tmpdir(), 'alcB-'));
+    const A = await mk(new NodeFolder(dA), 'Móvil'), B = await mk(new NodeFolder(dB), 'PC');
+    const id1 = await saveTx(A, new Ledger(A.store), { type: 'gasto', date: '2026-11-01', amountCents: 280, accountId: 'acc-efectivo', categoryId: 'cat-ocio', notes: 'Cervezas con Isra' });
+    await saveTx(A, new Ledger(A.store), { type: 'gasto', date: '2026-11-01', amountCents: 900, accountId: 'acc-efectivo', categoryId: 'cat-ocio', notes: 'Cine' });
+    await A.sync(); await syncthingCopy(dA, dB); await B.sync();
+    const { ocioCandidates, reclassifyOps } = await import('../src/core/alcohol');
+    const cA = ocioCandidates(new Ledger(A.store));
+    expect(cA.likely.map(t => t.notes)).toEqual(['Cervezas con Isra']);
+    expect(cA.others.map(t => t.notes)).toEqual(['Cine']);
+    // ambos confirman la misma selección sin conexión
+    await A.importOps(reclassifyOps(A.store, [id1]));
+    await B.importOps(reclassifyOps(B.store, [id1]));
+    await A.sync(); await B.sync(); await syncthingCopy(dA, dB); await syncthingCopy(dB, dA); await A.sync(); await B.sync();
+    for (const X of [A, B]) {
+      expect(X.store.get('tx', id1)?.categoryId).toBe('cat-alcohol');
+      expect(X.store.openConflicts()).toHaveLength(0);
+      expect(new Ledger(X.store).txs).toHaveLength(2);
+    }
+  });
+  it('presupuesto mensual y aviso de valoraciones antiguas', async () => {
+    const A = await mk(); await A.importOps(demoOps());
+    await A.put('category', 'cat-alcohol', { ...A.store.get('category', 'cat-alcohol')!, budgetCents: 4000 });
+    await saveTx(A, new Ledger(A.store), { type: 'gasto', date: '2026-11-10', amountCents: 3500, accountId: 'acc-efectivo', categoryId: 'cat-alcohol' });
+    const b = new Ledger(A.store).budgets('2026-11-27')[0];
+    expect([b.cat.name, b.spent, b.left, Math.round(b.pct)]).toEqual(['Alcohol', 3500, 500, 88]);
+    const stale = new Ledger(A.store).staleValuations(15, '2026-11-27');
+    expect(stale.map(s => s.pos.name).sort()).toEqual(['Bitcoin', 'EORS EUR', 'Fondo MSCI World']);
+    expect(stale[0].age).toBe(54);
+    expect(new Ledger(A.store).staleValuations(60, '2026-11-27')).toHaveLength(0);
+  });
+  it('la demo clasifica las cervezas del Excel como Alcohol', async () => {
+    const A = await mk(); await A.importOps(demoOps());
+    const l = new Ledger(A.store);
+    const alc = l.txs.filter(t => t.categoryId === 'cat-alcohol');
+    expect(alc.some(t => /Cervezas con Isra/.test(t.notes ?? ''))).toBe(true);
+    expect(l.txs.find(t => t.notes === 'Lunacid')?.categoryId).toBe('cat-ocio');
+  });
+});

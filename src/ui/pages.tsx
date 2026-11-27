@@ -5,6 +5,7 @@ import { HBars, IncomeExpense, WorthLine, PlatformBars, TargetBars, COLORS } fro
 import { formatDate, today, addDays, type Tx, type ISODate } from '../core/types';
 import { formatEuro, formatDec } from '../core/money';
 import { ASSET_CLASS_LABEL, type Ledger } from '../core/ledger';
+import { ocioCandidates } from '../core/alcohol';
 
 type T = Tx & { id: string };
 export function txView(t: T, l: Ledger) {
@@ -89,29 +90,43 @@ export function Home() {
   const alloc = l.allocation();
   const recent = l.txs.slice(0, 8);
   const loans = l.loanStates().filter(s => s.pendingCents > 0);
+  const { prefs } = useApp();
+  const stale = l.staleValuations(prefs.staleDays);
+  const budgetDay = p.kind === 'mes' ? p.from : today();
+  const budgets = l.budgets(budgetDay);
+  const alc = ocioCandidates(l).likely.length;
+  const alcSeen = (() => { try { return localStorage.getItem('alcohol-revisado') === '1'; } catch { return false; } })();
   return (
     <>
       <ConflictAlert />
-      <div className="dash">
-        <div>
+      {alc > 0 && !alcSeen && <div className="alert row between wrap"><span>🍺 <b>Nueva categoría Alcohol.</b> Hay {alc} gastos de Ocio que parecen de alcohol.</span><button className="btn sm cyan" onClick={() => open({ kind: 'alcohol' })}>Revisar</button></div>}
+      {stale.length > 0 && <div className="alert warnbox" role="status">
+        <b>⏰ Valores por actualizar</b>
+        <div className="list">{stale.map(s => (
+          <div className="row between wrap" key={s.id} style={{ padding: '6px 0', gap: 8 }}>
+            <span className="small">{s.pos.name} · <span className="muted">{s.age === null ? 'sin valoración' : `hace ${s.age} días`}</span></span>
+            <button className="btn sm" onClick={() => open({ kind: 'valuation', positionId: s.id })}>Actualizar valor</button>
+          </div>))}</div>
+      </div>}
+      <div className="dash cols2 m3">
           <div className="card hero">
             <div className="label">Patrimonio total</div>
             <div className="big num" data-testid="patrimonio">{formatEuro(w.total)}</div>
             <div className="kpis">
               <div className="kpi"><div className="k">💶 Líquido</div><div className="v num">{formatEuro(w.liquid)}</div></div>
               <div className="kpi"><div className="k">📈 Invertido</div><div className="v num">{formatEuro(w.invested)}</div></div>
-              <div className="kpi"><div className="k">⚖️ Balance · {periodLabel(p)}</div><div className={`v num ${tot.balance < 0 ? 'neg' : 'pos'}`} data-testid="balance">{formatEuro(tot.balance, { sign: true })}</div></div>
+              <div className="kpi"><div className="k ellipsis" title={`Balance · ${periodLabel(p)}`}>⚖️ Balance <span className="dim">· {periodLabel(p)}</span></div><div className={`v num ${tot.balance < 0 ? 'neg' : 'pos'}`} data-testid="balance">{formatEuro(tot.balance, { sign: true })}</div></div>
               <div className="kpi"><div className="k">🤝 Te deben</div><div className="v num">{formatEuro(w.loans)}</div></div>
             </div>
           </div>
-          <div className="quick">
+          <div className="qwrap"><div className="quick">
             <button className="qbtn pink" onClick={() => open({ kind: 'tx', type: 'gasto' })}><span className="ic" aria-hidden>➖</span>Gasto</button>
             <button className="qbtn cyan" onClick={() => open({ kind: 'tx', type: 'ingreso' })}><span className="ic" aria-hidden>➕</span>Ingreso</button>
             <button className="qbtn" onClick={() => open({ kind: 'transfer' })}><span className="ic" aria-hidden>🔀</span>Mover dinero</button>
             <button className="qbtn" onClick={() => open({ kind: 'trade', mode: 'cambio' })}><span className="ic" aria-hidden>📊</span>Comprar / vender</button>
             <button className="qbtn" onClick={() => open({ kind: 'loan' })} style={{ gridColumn: 'span 1' }}><span className="ic" aria-hidden>🤝</span>Préstamo</button>
             <button className="qbtn" onClick={() => open({ kind: 'repay' })} disabled={!loans.length}><span className="ic" aria-hidden>↩️</span>Devolución</button>
-          </div>
+          </div></div>
           <div className="card">
             <PeriodPicker p={p} onChange={setP} kinds={['dia', 'semana', 'mes', 'año', 'rango']} />
             <div className="kpis" style={{ gridTemplateColumns: 'repeat(2, minmax(0,1fr))' }}>
@@ -129,12 +144,19 @@ export function Home() {
             </div>
             <p className="tiny dim" style={{ marginBottom: 0 }}>Los traspasos entre cuentas, las compraventas y los préstamos solo cambian el dinero de sitio: no son ingresos ni gastos.</p>
           </div>
-        </div>
-        <div>
           <div className="card">
             <div className="row between"><h2>Últimos movimientos</h2><button className="btn sm ghost" onClick={() => go('movimientos')}>Ver todos</button></div>
             {recent.length ? <div className="list">{recent.map(t => <TxItem key={t.id} t={t} />)}</div> : <div className="empty">Aún no hay movimientos. Pulsa «Gasto» para registrar el primero.</div>}
           </div>
+          {budgets.length > 0 && <div className="card">
+            <h2>Presupuestos <span className="sub">{periodLabel(makePeriod('mes', budgetDay))}</span></h2>
+            {budgets.map(b => (
+              <div key={b.cat.id} style={{ margin: '10px 0 14px' }}>
+                <div className="row between small"><span>{b.cat.icon} {b.cat.name}</span><span className="num">{formatEuro(b.spent)} <span className="dim">/ {formatEuro(b.budget)}</span></span></div>
+                <div className="target-bar" style={{ height: 10, margin: '6px 0 4px' }}><div className="fill" style={{ width: `${Math.min(100, b.pct)}%`, background: b.pct >= 100 ? 'var(--bad)' : b.pct >= 80 ? 'var(--warn)' : 'var(--c1)' }} /></div>
+                <div className={`tiny ${b.pct >= 100 ? 'neg' : b.pct >= 80 ? '' : 'muted'}`} style={b.pct >= 80 && b.pct < 100 ? { color: 'var(--warn)' } : undefined}>{b.left >= 0 ? `Te quedan ${formatEuro(b.left)} (${Math.round(b.pct)} % usado)` : `⚠️ Te has pasado ${formatEuro(-b.left)}`}</div>
+              </div>))}
+          </div>}
           <div className="card">
             <h2>Gasto por categoría <span className="sub">{periodLabel(p)}</span></h2>
             <HBars rows={cats.slice(0, 6).map(c => ({ key: c.id, label: <>{c.cat?.icon} {c.cat?.name ?? 'Sin categoría'}</>, value: c.cents }))} />
@@ -143,7 +165,6 @@ export function Home() {
             <div className="row between"><h2>Objetivo vs real</h2><button className="btn sm ghost" onClick={() => go('objetivos')}>Editar</button></div>
             <TargetBars rows={alloc.rows} />
           </div>
-        </div>
       </div>
     </>
   );
@@ -181,7 +202,7 @@ export function Movements() {
         <div className="filters">
           <div className="card">
             <PeriodPicker p={p} onChange={setP} kinds={['dia', 'semana', 'mes', 'año', 'rango', 'todo']} />
-            <div style={{ marginBottom: 10 }}><Seg cls="cyan" label="Tipo" value={type} options={TYPE_FILTERS} onChange={v => { setType(v); setCat(''); }} /></div>
+            <div style={{ marginBottom: 10 }}><Seg cls="cyan wrapseg" label="Tipo" value={type} options={TYPE_FILTERS} onChange={v => { setType(v); setCat(''); }} /></div>
             <div className="grid2">
               <select className="in" aria-label="Filtrar por categoría" value={cat} onChange={e => setCat(e.target.value)} disabled={type !== 'todos' && type !== 'gasto' && type !== 'ingreso'}>
                 <option value="">Todas las categorías</option>
@@ -263,7 +284,7 @@ function Accounts() {
 }
 
 function Investments() {
-  const { l, open } = useApp();
+  const { l, open, prefs } = useApp();
   const st = l.positionStates();
   return (
     <div className="cols2">
@@ -275,11 +296,14 @@ function Investments() {
             <div className="group-title"><span>{plat}</span><span className="num">{formatEuro(xs.reduce((s, x) => s + x.valueCents, 0))}</span></div>
             {xs.map(s => (
               <div className="card" key={s.id} style={{ padding: 12, background: 'var(--bg)' }}>
-                <div className="row between">
-                  <div className="grow"><div className="t" style={{ fontWeight: 750 }}>{s.pos.name} <span className="badge pink">{ASSET_CLASS_LABEL[s.pos.assetClass]}</span></div>
-                    <div className="s small muted num">{formatDec(s.units)} u. · {s.priceDate ? `valor a ${formatDate(s.priceDate)}${s.priceSource === 'operación' ? ' (última operación)' : ''}` : 'sin valoración'}</div></div>
-                  <div style={{ textAlign: 'right' }}><div className="amt num" style={{ fontWeight: 800, fontSize: '1.1rem' }}>{formatEuro(s.valueCents)}</div>
-                    <div className={`tiny num ${s.gainCents < 0 ? 'neg' : 'pos'}`}>{formatEuro(s.gainCents, { sign: true })} vs coste</div></div>
+                <div className="row between wrap" style={{ alignItems: 'flex-start' }}>
+                  <div className="grow" style={{ minWidth: 170 }}><div className="t" style={{ fontWeight: 750 }}>{s.pos.name} <span className="badge pink">{ASSET_CLASS_LABEL[s.pos.assetClass]}</span></div>
+                    <div className="s small muted"><span className="num">{formatDec(s.units)} u.</span> · {s.priceDate ? `valor a ${formatDate(s.priceDate)}${s.priceSource === 'operación' ? ' (última operación)' : ''}` : 'sin valoración'}</div>
+                    {s.units > 0n && (() => { const age = s.priceDate ? Math.round((Date.parse(today()) - Date.parse(s.priceDate)) / 864e5) : null; return age === null || age > prefs.staleDays ? <span className="badge warn" style={{ marginTop: 4 }}>⏰ {age === null ? 'sin valorar' : `valor de hace ${age} días`}</span> : null; })()}
+                    {s.costCents > 0 && s.valueCents > 0 && (s.costCents < s.valueCents / 4 || s.costCents > s.valueCents * 4) && <span className="badge warn" style={{ marginTop: 4, marginLeft: 4 }}>⚠️ revisa el coste</span>}</div>
+                  <div style={{ textAlign: 'right', marginLeft: 'auto' }}><div className="amt num" style={{ fontWeight: 800, fontSize: '1.1rem' }}>{formatEuro(s.valueCents)}</div>
+                    <div className={`tiny num ${s.gainCents < 0 ? 'neg' : 'pos'}`} title="Ganancia o pérdida: valor actual − coste total">{formatEuro(s.gainCents, { sign: true })}{s.costCents > 0 ? ` (${((s.gainCents / s.costCents) * 100).toLocaleString('es-ES', { maximumFractionDigits: 1 })} %)` : ''} vs coste</div>
+                    <div className="tiny dim num">coste {formatEuro(s.costCents)}</div></div>
                 </div>
                 <div className="btns" style={{ marginTop: 10 }}>
                   <button className="btn sm cyan" onClick={() => open({ kind: 'valuation', positionId: s.id })}>Actualizar valor</button>
@@ -349,7 +373,7 @@ export function Charts() {
   return (
     <>
       <h1 className="page-title">Gráficos</h1>
-      <div className="cols2">
+      <div className="cols2 m3">
         <div className="card">
           <h2>Gasto por categoría</h2>
           <PeriodPicker p={p} onChange={setP} kinds={['mes', 'año', 'rango', 'todo']} />

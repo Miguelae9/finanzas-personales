@@ -81,6 +81,19 @@ Para **editar o borrar** un movimiento, tócalo en la lista.
 
 En **Movimientos** puedes filtrar por día, semana, mes, año o un intervalo, y también por tipo, categoría y cuenta.
 
+### Inversiones: el coste
+Al dar de alta una inversión, en «Coste» indica **lo que pagaste en total** por todas las unidades. Si solo sabes el precio medio por unidad, pulsa **Sé el precio medio** y la app calcula el total. Si no sabes lo que pagaste, pon el valor actual.
+
+Si el coste no cuadra con el valor (por ejemplo, el precio de una sola participación), la app te avisa con **⚠️ revisa el coste**.
+
+La línea «+X € (Y %) vs coste» es tu **ganancia o pérdida**: valor actual − coste total.
+
+### Presupuestos
+En **Más → Categorías**, toca una categoría de gasto y pon un **presupuesto mensual**, por ejemplo Alcohol 40 €. En Inicio verás cuánto llevas y cuánto te queda, en naranja al pasar del 80 % y en rojo si te pasas.
+
+### Valores por actualizar
+Si una inversión lleva más de 15 días sin actualizar su valor, Inicio te lo recuerda con un botón directo. Puedes cambiar los días en **Más → Apariencia**.
+
 ---
 
 ## 5. Comprobar que se ha sincronizado (en los dos sentidos)
@@ -118,8 +131,20 @@ La restauración también llega al otro dispositivo por Syncthing.
 
 ---
 
+## 7. Personalizar la app
+
+En **Más → Apariencia**:
+- **Tema:** Miami 80 (el de siempre), Synthwave, Océano, Terminal, Grafito o Alto contraste. Cada dispositivo guarda el suyo, así que el móvil y el PC pueden tener temas distintos.
+- **Modo discreto:** oculta todos los importes (•••• €). También se activa con el botón 👁 de arriba.
+- **Aviso de valores antiguos:** cuántos días pueden pasar sin actualizar el valor de una inversión antes de que te avise.
+
+**Alcohol y Ocio:** desde la versión 1.1, «Alcohol» es una categoría aparte. La primera vez que abras la app verás un aviso para revisar tus gastos antiguos de Ocio. La app preselecciona los que mencionan cerveza, tinto, copas, etc. Revísalos y pulsa **Pasar a Alcohol**. Si te lo saltas, puedes volver a hacerlo en **Más → Categorías → Revisar**.
+
+---
+
 ## Preguntas rápidas
 
+- **¿Pierdo datos al actualizar la app?** No: la versión nueva se instala encima de la anterior. Por precaución, guarda antes una copia en **Más → Importar, exportar y copias → Guardar copia**.
 - **¿Necesito internet?** No para usar la app. Syncthing solo necesita que los dos dispositivos puedan verse en algún momento.
 - **¿Dónde están mis datos?** En cada dispositivo, dentro de la app, y en la carpeta de Syncthing. No hay ninguna nube ni cuenta de usuario.
 - **«Sin acceso a carpeta»:** en Android, vuelve a **Más → Sincronización → Volver a dar acceso**. En Windows, comprueba que la carpeta no se ha movido.

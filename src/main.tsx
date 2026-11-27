@@ -8,6 +8,9 @@ import { IdbPersistence } from './platform/idb';
 import { createFolder, deviceDefaultName, platform } from './platform/folders';
 import { Provider } from './ui/ctx';
 import { App } from './ui/App';
+import { applyTheme, currentThemeId } from './ui/themes';
+
+applyTheme(currentThemeId());
 
 const POLL_MS = 20000;
 

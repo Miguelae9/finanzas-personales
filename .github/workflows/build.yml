@@ -20,6 +20,11 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - name: Auditoría de diseño adaptativo (10 anchos)
+        run: |
+          npx playwright install --with-deps chromium
+          npm run build && (npx vite preview --port 4173 &) && sleep 3
+          mkdir -p auditoria && node tools/auditoria.mjs http://localhost:4173/ auditoria
       - name: Prueba de sincronización con dos instancias de la app de escritorio
         run: npm run build && xvfb-run -a node tools/e2e-electron.mjs e2e
       - uses: actions/upload-artifact@v4

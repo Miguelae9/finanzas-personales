@@ -8,6 +8,9 @@ const { pathToFileURL } = require('node:url');
 
 if (process.env.FINANZAS_USER_DATA) app.setPath('userData', path.resolve(process.env.FINANZAS_USER_DATA));
 
+// idioma español: fechas dd/mm/aaaa en los selectores y formato local
+app.commandLine.appendSwitch('lang', 'es-ES');
+
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: false } }]);
 
 const DIST = path.join(__dirname, '..', 'dist');

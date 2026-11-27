@@ -4,7 +4,11 @@ App gratuita de control financiero personal para **Android** y **Windows 11**. R
 
 - 100 % local y sin conexión: no hay servidor, nube ni cuentas.
 - Sincronización automática en ambos sentidos a través de una carpeta compartida con **Syncthing-Fork** (Android) y Syncthing (Windows).
-- Interfaz en español y en euros, solo en modo oscuro, con estética Miami de los 80.
+- Interfaz en español y en euros, solo en modo oscuro.
+  - 6 temas por dispositivo: Miami 80, Synthwave, Océano, Terminal, Grafito y Alto contraste.
+  - Modo discreto que oculta los importes.
+- Presupuestos mensuales por categoría y aviso de valoraciones antiguas.
+- Diseño adaptativo con consultas de contenedor: las tarjetas se reparten en 1, 2 o 3 columnas según el ancho disponible. Se audita con `tools/auditoria.mjs` en 10 anchos, de 320 a 1920 px.
 
 👉 **Guía de uso (instalación, Syncthing y copias):** [docs/GUIA.md](docs/GUIA.md)
 

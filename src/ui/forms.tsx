@@ -6,6 +6,8 @@ import { uid } from '../core/store';
 import { today, formatDate, type Tx, type AccountKind, type AssetClass, type Category } from '../core/types';
 import { parseDec, formatDec, decToString, formatEuro, priceFrom } from '../core/money';
 import { ASSET_CLASS_LABEL } from '../core/ledger';
+import { ocioCandidates, reclassifyOps } from '../core/alcohol';
+import { valueCents } from '../core/money';
 
 function useSubmit() {
   const { open, toast } = useApp();
@@ -378,7 +380,13 @@ export function PositionForm({ id }: { id?: string }) {
   const [platform, setPlatform] = useState(ex?.platform ?? '');
   const [units, setUnits] = useState((ex?.openingUnits ?? '0').replace('.', ','));
   const [cost, setCost] = useState(amountStr(ex?.openingCostCents ?? 0));
+  const [costMode, setCostMode] = useState<'total' | 'unidad'>('total');
+  const [unitPrice, setUnitPrice] = useState('');
   const [od, setOd] = useState(ex?.openingDate ?? today());
+  const uBig = parseDec(units || '0') ?? 0n;
+  const totalCost: number | null = costMode === 'total' ? toCents(cost || '0') : (() => { const p = parseDec(unitPrice || '0'); return p === null ? null : valueCents(uBig, p); })();
+  const curValue = ex ? l.positionState(ex).valueCents : null;
+  const suspicious = totalCost !== null && curValue !== null && curValue > 0 && uBig > 0n && (totalCost < curValue / 4 || totalCost > curValue * 4);
   const [archived, setArchived] = useState(!!ex?.archived);
   const { err, run } = useSubmit();
   const used = id ? l.txs.some(t => t.positionId === id) : false;
@@ -395,8 +403,15 @@ export function PositionForm({ id }: { id?: string }) {
       <datalist id="platforms2">{[...new Set(l.accounts.map(a => a.platform))].map(p => <option key={p} value={p} />)}</datalist>
       <div className="grid2">
         <Field label="Unidades iniciales"><input className="in num" inputMode="decimal" value={units} onChange={e => setUnits(e.target.value.replace(/[^\d.,]/g, ''))} /></Field>
-        <AmountInput big={false} label="Coste de esas unidades" value={cost} onChange={setCost} />
+        {costMode === 'total'
+          ? <AmountInput big={false} label="Coste TOTAL de esas unidades" value={cost} onChange={setCost} />
+          : <Field label="Precio medio por unidad (€)"><input className="in num" inputMode="decimal" value={unitPrice} onChange={e => setUnitPrice(e.target.value.replace(/[^\d.,]/g, ''))} placeholder="11,94" /></Field>}
       </div>
+      <div className="row wrap" style={{ marginTop: -6, marginBottom: 12, gap: 8 }}>
+        <Seg cls="cyan" label="Cómo indicas el coste" value={costMode} onChange={v => { if (v === 'unidad' && totalCost !== null && uBig > 0n) setUnitPrice(formatDec(priceFrom(totalCost, uBig)!, 4)); if (v === 'total' && totalCost !== null) setCost(amountStr(totalCost)); setCostMode(v); }} options={[['total', 'Sé el coste total'], ['unidad', 'Sé el precio medio']]} />
+        <span className="tiny muted">{totalCost !== null && uBig > 0n ? <>= {formatDec(uBig)} u. × {formatDec(priceFrom(totalCost, uBig) ?? 0n, 4)} €/u. = <b className="num">{formatEuro(totalCost)}</b> en total</> : 'Lo que pagaste en total por todas esas unidades (con comisiones).'}</span>
+      </div>
+      {suspicious && <p className="note" role="alert">⚠️ El coste ({formatEuro(totalCost!)}) es muy distinto del valor actual ({formatEuro(curValue!)}). ¿Has puesto el precio de <b>una</b> unidad en lugar del coste total? Si no sabes lo que pagaste, pon el valor actual.</p>}
       <Field label="Fecha de las unidades iniciales"><input className="in" type="date" value={od} onChange={e => setOd(e.target.value)} /></Field>
       <p className="tiny muted" style={{ marginTop: -6 }}>Si empiezas de cero, deja 0 y registra compras. Después añade el valor actual con «Actualizar valor».</p>
       {id && <label className="row" style={{ margin: '6px 0 14px', minHeight: 44 }}><input type="checkbox" checked={archived} onChange={e => setArchived(e.target.checked)} style={{ width: 22, height: 22 }} /> Archivar (ocultar si no quedan unidades)</label>}
@@ -406,7 +421,7 @@ export function PositionForm({ id }: { id?: string }) {
           if (!name.trim()) throw new ValidationError('Pon un nombre.');
           if (!l.account(accountId)) throw new ValidationError('Elige la cuenta de efectivo asociada.');
           const u = parseDec(units || '0'); if (u === null || u < 0n) throw new ValidationError('Unidades no válidas.');
-          const c = toCents(cost || '0'); if (c === null || c < 0) throw new ValidationError('Coste no válido.');
+          const c = totalCost; if (c === null || c < 0) throw new ValidationError('Coste no válido.');
           await app.put('position', id ?? uid('p'), { name: name.trim(), ticker: ticker.trim() || undefined, assetClass: cls, accountId, platform: platform.trim() || l.account(accountId)!.platform, openingUnits: decToString(u), openingCostCents: c, openingDate: od, archived: archived || undefined });
         }, 'Inversión guardada')}>Guardar</button>
         {id && !used && <button className="btn danger" onClick={async () => { await app.commit([{ col: 'position', rid: id, data: null }, ...l.valuations.filter(v => v.positionId === id).map(v => ({ col: 'valuation' as const, rid: v.id, data: null }))]); open(null); toast('Inversión borrada'); }}>Borrar</button>}
@@ -458,6 +473,7 @@ export function CategoryForm({ id, type }: { id?: string; type?: 'gasto' | 'ingr
   const [kind, setKind] = useState<'gasto' | 'ingreso'>(ex?.kind ?? type ?? 'gasto');
   const [examples, setExamples] = useState(ex?.examples ?? '');
   const [archived, setArchived] = useState(!!ex?.archived);
+  const [budget, setBudget] = useState(ex?.budgetCents ? amountStr(ex.budgetCents) : '');
   const { err, run } = useSubmit();
   return (
     <Sheet title={id ? 'Editar categoría' : 'Nueva categoría'} onClose={() => open(null)}>
@@ -467,13 +483,45 @@ export function CategoryForm({ id, type }: { id?: string; type?: 'gasto' | 'ingr
         <Field label="Nombre"><input className="in" value={name} onChange={e => setName(e.target.value)} autoFocus={!id} /></Field>
       </div>
       <Field label="Ejemplos (se muestran en «¿Qué categoría pongo?»)"><textarea className="in" value={examples} onChange={e => setExamples(e.target.value)} /></Field>
+      {kind === 'gasto' && <><AmountInput big={false} label="Presupuesto mensual (opcional)" value={budget} onChange={setBudget} />
+        <p className="tiny muted" style={{ marginTop: -8 }}>Déjalo vacío si no quieres límite. Verás en Inicio cuánto llevas gastado este mes.</p></>}
       {id && <label className="row" style={{ margin: '6px 0 14px', minHeight: 44 }}><input type="checkbox" checked={archived} onChange={e => setArchived(e.target.checked)} style={{ width: 22, height: 22 }} /> Ocultar al registrar (se conservan los movimientos)</label>}
       <Err e={err} />
       <button className="btn primary block" onClick={() => run(async () => {
         if (!name.trim()) throw new ValidationError('Pon un nombre.');
         if (l.categories.some(c => c.id !== id && c.kind === kind && c.name.toLowerCase() === name.trim().toLowerCase())) throw new ValidationError('Ya existe una categoría con ese nombre.');
-        await app.put('category', id ?? uid('c'), { name: name.trim(), icon: icon || '🏷️', kind, examples: examples.trim(), color: ex?.color ?? '#8d99ae', order: ex?.order ?? 300 + l.categories.length, archived: archived || undefined });
+        const b = budget.trim() ? toCents(budget) : 0;
+        if (b === null || b < 0) throw new ValidationError('Presupuesto no válido.');
+        await app.put('category', id ?? uid('c'), { name: name.trim(), icon: icon || '🏷️', kind, examples: examples.trim(), color: ex?.color ?? '#8d99ae', order: ex?.order ?? 300 + l.categories.length, archived: archived || undefined, budgetCents: kind === 'gasto' && b ? b : undefined });
       }, 'Categoría guardada')}>Guardar</button>
+    </Sheet>
+  );
+}
+
+// ---------------- reclasificar Ocio → Alcohol ----------------
+export function AlcoholSheet() {
+  const { app, l, open, toast } = useApp();
+  const { likely, others } = ocioCandidates(l);
+  const [sel, setSel] = useState<Set<string>>(() => new Set(likely.map(t => t.id)));
+  const tog = (id: string) => { const n = new Set(sel); n.has(id) ? n.delete(id) : n.add(id); setSel(n); };
+  const done = () => { try { localStorage.setItem('alcohol-revisado', '1'); } catch { /* */ } };
+  const row = (t: (typeof likely)[number]) => (
+    <label className="item" key={t.id} style={{ minHeight: 52 }}>
+      <input type="checkbox" checked={sel.has(t.id)} onChange={() => tog(t.id)} style={{ width: 22, height: 22, flex: 'none' }} aria-label={`Pasar a Alcohol: ${t.notes ?? ''}`} />
+      <div className="grow"><div className="t small ellipsis">{t.notes || 'Sin nota'}</div><div className="s">{formatDate(t.date)}</div></div>
+      <div className="amt num small">{formatEuro(t.amountCents)}</div>
+    </label>
+  );
+  return (
+    <Sheet title="Separar Alcohol de Ocio" onClose={() => { done(); open(null); }}>
+      <p className="small muted" style={{ marginTop: 0 }}>Marca los gastos de Ocio que en realidad eran de alcohol. He preseleccionado los que en la nota mencionan cerveza, tinto, copas, etc. Revisa la lista antes de confirmar.</p>
+      {likely.length > 0 && <><div className="group-title"><span>Parecen de alcohol ({likely.length})</span></div><div className="list">{likely.map(row)}</div></>}
+      {others.length > 0 && <><div className="group-title"><span>Resto de Ocio ({others.length})</span></div><div className="list">{others.map(row)}</div></>}
+      {!likely.length && !others.length && <div className="empty">No quedan gastos en Ocio.</div>}
+      <div className="btns stickybar" style={{ position: 'sticky', bottom: 0, background: 'var(--bg2)', paddingTop: 10 }}>
+        <button className="btn primary" disabled={!sel.size} onClick={async () => { const n = await app.importOps(reclassifyOps(app.store, [...sel])); done(); open(null); toast(`${n} gastos pasados a Alcohol`); }}>Pasar {sel.size} a Alcohol</button>
+        <button className="btn ghost" onClick={() => { done(); open(null); }}>Ahora no</button>
+      </div>
     </Sheet>
   );
 }
@@ -494,6 +542,7 @@ export function SheetHost() {
     case 'valuation': return <ValuationForm positionId={s.positionId} />;
     case 'adjust': return <AdjustForm accountId={s.accountId} />;
     case 'category': return <CategoryForm id={s.id} type={s.type} />;
+    case 'alcohol': return <AlcoholSheet />;
     case 'txDetail': {
       const t = l.txs.find(x => x.id === s.id);
       if (!t) { open(null); return null; }
