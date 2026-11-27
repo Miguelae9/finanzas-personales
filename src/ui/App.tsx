@@ -84,7 +84,7 @@ export function App() {
         {body}
       </main>
       <nav className="bottomnav" aria-label="Navegación">
-        {NAV.map(([k, i, n]) => <button key={k} className={top === k ? 'on' : ''} aria-current={top === k ? 'page' : undefined} onClick={() => go(k)}><span className="ic" aria-hidden>{i}</span>{n}</button>)}
+        {NAV.map(([k, i, n]) => <button key={k} className={top === k ? 'on' : ''} aria-current={top === k ? 'page' : undefined} onClick={() => go(k)}><span className="ic" aria-hidden>{i}</span><span className="lbl">{n}</span></button>)}
       </nav>
       {(page === 'inicio' || page === 'movimientos') && <button className="fab" onClick={() => open({ kind: 'tx', type: 'gasto' })} aria-label="Registrar gasto">＋ Gasto</button>}
       <SheetHost />

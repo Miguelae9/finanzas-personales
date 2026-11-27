@@ -105,9 +105,9 @@ export function Targets() {
         </div>
         <div className="card">
           <h2>Situación actual <span className="sub">sobre <Money c={alloc.base} /></span></h2>
-          <table className="t"><thead><tr><th>Grupo</th><th>Objetivo</th><th>Real</th><th>Desviación</th></tr></thead><tbody>
+          <div className="tablewrap"><table className="t"><thead><tr><th>Grupo</th><th>Objetivo</th><th>Real</th><th>Desviación</th></tr></thead><tbody>
             {alloc.rows.map(r => <tr key={r.key}><td>{r.label}</td><td className="num">{r.targetPct.toLocaleString('es-ES')} %<div className="tiny dim">{formatEuro(r.targetCents)}</div></td><td className="num">{r.realPct.toLocaleString('es-ES', { maximumFractionDigits: 1 })} %<div className="tiny dim">{formatEuro(r.real)}</div></td><td className={`num ${r.devCents < 0 ? 'neg' : 'pos'}`}>{formatEuro(r.devCents, { sign: true })}<div className="tiny">{r.devPts >= 0 ? '+' : '−'}{Math.abs(r.devPts).toLocaleString('es-ES', { maximumFractionDigits: 1 })} pp</div></td></tr>)}
-          </tbody></table>
+          </tbody></table></div>
           <p className="tiny dim">Desviación positiva: tienes más de lo previsto en ese grupo. «pp» = puntos porcentuales.</p>
         </div>
       </div>
