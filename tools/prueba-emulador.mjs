@@ -24,10 +24,23 @@ async function tapText(re, timeout = 20000) {
 }
 const [device] = await android.devices();
 if (!device) fail('no hay emulador');
+// el emulador sin GPU a veces reinicia el WebView al arrancar: se reintenta la conexión
 let page;
-try { const wv = await device.webView({ pkg: 'es.miguelae9.finanzas' }, { timeout: 60000 }); page = await wv.page(); }
-catch (e) { fail('no se pudo conectar al WebView: ' + e.message); }
-await page.waitForFunction(() => !!window.__finanzas, null, { timeout: 30000 });
+for (let intento = 1; intento <= 3 && !page; intento++) {
+  try {
+    const wv = await device.webView({ pkg: 'es.miguelae9.finanzas' }, { timeout: 60000 });
+    const pg = await wv.page();
+    await pg.waitForFunction(() => !!window.__finanzas, null, { timeout: 30000 });
+    await pg.waitForTimeout(1500);
+    await pg.evaluate(() => 1);
+    page = pg;
+  } catch (e) {
+    console.log(`intento ${intento} de conexión fallido: ${e.message.split('\n')[0]}`);
+    if (intento === 2) execSync('adb shell am start -n es.miguelae9.finanzas/.MainActivity');
+    await new Promise(r => setTimeout(r, 5000));
+  }
+}
+if (!page) fail('no se pudo conectar al WebView');
 const info = () => page.evaluate(async () => ({ w: innerWidth, sw: document.documentElement.scrollWidth, folder: await window.__finanzas.folder.status(), kind: window.__finanzas.folder.kind, dev: window.__finanzas.meta.deviceId, txs: window.__finanzas.store.list('tx').map(t => t.notes), lastApplied: window.__finanzas.meta.lastApplied }));
 const i0 = await info();
 console.log(fase, JSON.stringify(i0));

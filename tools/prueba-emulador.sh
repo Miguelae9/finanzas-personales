@@ -17,4 +17,5 @@ sleep 12
 FASE=reinicio node tools/prueba-emulador.mjs 2>&1 | tee -a emulador/prueba.txt; R=$((R + PIPESTATUS[0]))
 adb exec-out screencap -p > emulador/03-tras-reinicio.png
 adb logcat -d | grep -iE "capacitor|AndroidRuntime|SyncFolder" | tail -200 > emulador/logcat.txt
+adb logcat -d | grep -iE "FATAL|AndroidRuntime: |crash" | tail -30
 exit $R
