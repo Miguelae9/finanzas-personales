@@ -7,6 +7,8 @@ import { today, formatDate, type Tx, type AccountKind, type AssetClass, type Cat
 import { parseDec, formatDec, decToString, formatEuro, priceFrom } from '../core/money';
 import { ASSET_CLASS_LABEL } from '../core/ledger';
 import { ocioCandidates, reclassifyOps } from '../core/alcohol';
+import { describeFreq, occurrences, nextOccurrence } from '../core/recurring';
+import type { Recurring, RecurringType, RecurringFreq } from '../core/types';
 import { valueCents } from '../core/money';
 
 function useSubmit() {
@@ -66,12 +68,13 @@ export function TxForm({ type: initialType, id }: { type: 'gasto' | 'ingreso'; i
   const submit = () => run(async () => {
     const cents = toCents(amount);
     if (cents === null || cents <= 0) throw new ValidationError('Escribe un importe mayor que 0.');
-    const t: Tx = { type, date, amountCents: cents, accountId: acc!, categoryId: cat, notes: notes.trim() || undefined };
+    const t: Tx = { type, date, amountCents: cents, accountId: acc!, categoryId: cat, notes: notes.trim() || undefined, recurringId: ex?.recurringId };
     await saveTx(app, l, t, id);
     lastAcc.set(type, acc!);
   }, id ? 'Cambios guardados' : type === 'gasto' ? 'Gasto registrado' : 'Ingreso registrado');
   return (
     <Sheet title={id ? `Editar ${type}` : type === 'gasto' ? 'Nuevo gasto' : 'Nuevo ingreso'} onClose={() => open(null)}>
+      {ex?.recurringId && <p className="tiny muted" style={{ marginTop: 0 }}>🔁 Generado por «{l.recurrings.find(r => r.id === ex.recurringId)?.name ?? 'un movimiento fijo'}». Si lo cambias, solo afecta a este mes.</p>}
       {!id && <div style={{ marginBottom: 12 }}><Seg value={type} options={[['gasto', 'Gasto'], ['ingreso', 'Ingreso']]} onChange={v => { setType(v); setCat(undefined); }} /></div>}
       <AmountInput value={amount} onChange={setAmount} autoFocus={!id} id="importe" />
       <AccountChips value={acc} onChange={setAcc} label={type === 'gasto' ? 'Cuenta (de dónde sale)' : 'Cuenta (dónde entra)'} />
@@ -141,7 +144,7 @@ export function TransferForm({ id, from, to }: { id?: string; from?: string; to?
         <button className="btn primary" onClick={() => run(async () => {
           const c = toCents(amount); if (c === null || c <= 0) throw new ValidationError('Escribe un importe mayor que 0.');
           const f = fee ? toCents(fee) : 0; if (f === null || f < 0) throw new ValidationError('La comisión no es válida.');
-          await saveTx(app, l, { type: 'traspaso', date, amountCents: c, accountId: a, toAccountId: b, feeCents: f || undefined, notes: notes.trim() || undefined, linkId: ex?.linkId }, id);
+          await saveTx(app, l, { type: 'traspaso', date, amountCents: c, accountId: a, toAccountId: b, feeCents: f || undefined, notes: notes.trim() || undefined, linkId: ex?.linkId, recurringId: ex?.recurringId }, id);
         }, 'Traspaso guardado')}>Guardar</button>
         {id && <DeleteBtn id={id} />}
       </div>
@@ -202,6 +205,7 @@ export function TradeForm({ mode: m0, positionId, id }: { mode: 'compra' | 'vent
   return (
     <Sheet title={id ? `Editar ${mode}` : 'Comprar o vender inversión'} onClose={() => open(null)}>
       {!id && <div style={{ marginBottom: 12 }}><Seg value={mode} options={[['compra', 'Comprar'], ['venta', 'Vender'], ['cambio', 'Vender y comprar']]} onChange={setMode} /></div>}
+      {ex?.unitsPending && <p className="note">🔁 Aportación periódica: las participaciones ({formatDec(parseDec(ex.units) ?? 0n, 6)}) son una estimación con el último precio conocido. Escribe las reales que te indica tu bróker y guarda.</p>}
       {mode === 'cambio' && <p className="muted small" style={{ marginTop: 0 }}>Para casos como Bitcoin → MSCI World: la venta y la compra quedan vinculadas. Si el dinero llega a una cuenta y la compra se paga desde otra, se añade el traspaso entre ellas.</p>}
       <Leg title={mode === 'compra' ? 'Compra' : 'Venta'} side={mode === 'compra' ? 'compra' : 'venta'} st={a} set={setA} holdUnits={mode !== 'compra' && a.positionId ? held(a.positionId) : undefined} />
       {preview && <p className="tiny muted" style={{ marginTop: -6 }}>{preview}</p>}
@@ -219,7 +223,7 @@ export function TradeForm({ mode: m0, positionId, id }: { mode: 'compra' | 'vent
           } else {
             const s = leg(a);
             if (mode === 'venta') { const h = held(s.positionId) ?? 0n; if (parseDec(s.units)! > h) throw new ValidationError('No puedes vender más unidades de las que tienes.'); }
-            await saveTx(app, l, { type: mode, date, ...s, feeCents: s.feeCents || undefined, notes: notes.trim() || undefined, linkId: ex?.linkId }, id);
+            await saveTx(app, l, { type: mode, date, ...s, feeCents: s.feeCents || undefined, notes: notes.trim() || undefined, linkId: ex?.linkId, recurringId: ex?.recurringId }, id);
           }
         }, mode === 'cambio' ? 'Venta y compra registradas' : mode === 'compra' ? 'Compra registrada' : 'Venta registrada')}>Guardar</button>
         {id && <DeleteBtn id={id} />}
@@ -498,6 +502,115 @@ export function CategoryForm({ id, type }: { id?: string; type?: 'gasto' | 'ingr
   );
 }
 
+// ---------------- movimientos fijos ----------------
+const REC_TYPES: Array<[RecurringType, string]> = [['gasto', 'Gasto'], ['ingreso', 'Ingreso'], ['traspaso', 'Traspaso'], ['aportacion', 'Aportación']];
+export function RecurringForm({ id, type: t0 }: { id?: string; type?: RecurringType }) {
+  const { app, l, open, toast } = useApp();
+  const ex = l.recurrings.find(r => r.id === id);
+  const [type, setType] = useState<RecurringType>(ex?.type ?? t0 ?? 'gasto');
+  const [name, setName] = useState(ex?.name ?? '');
+  const [amount, setAmount] = useState(amountStr(ex?.amountCents));
+  const [acc, setAcc] = useState<string | undefined>(ex?.accountId ?? l.accounts[0]?.id);
+  const [toAcc, setToAcc] = useState<string | undefined>(ex?.toAccountId);
+  const [cat, setCat] = useState<string | undefined>(ex?.categoryId);
+  const [pos, setPos] = useState<string | undefined>(ex?.positionId);
+  const [fee, setFee] = useState(amountStr(ex?.feeCents));
+  const [freq, setFreq] = useState<RecurringFreq>(ex?.freq ?? 'mensual');
+  const [everyN, setEveryN] = useState(String(ex?.everyMonths ?? 3));
+  const [start, setStart] = useState(ex?.startDate ?? today());
+  const [backfill, setBackfill] = useState(false);
+  const [endMode, setEndMode] = useState<'nunca' | 'fecha' | 'cobros'>(ex?.endDate ? 'fecha' : ex?.maxCount ? 'cobros' : 'nunca');
+  const [endDate, setEndDate] = useState(ex?.endDate ?? '');
+  const [maxCount, setMaxCount] = useState(String(ex?.maxCount ?? 12));
+  const [confirm, setConfirm] = useState(!!ex?.confirm);
+  const [paused, setPaused] = useState(!!ex?.paused);
+  const [notes, setNotes] = useState(ex?.notes ?? '');
+  const [sure, setSure] = useState(false);
+  const { err, run } = useSubmit();
+  const day = Number(start.slice(8, 10)) || 1;
+  const draft = { freq, everyMonths: Number(everyN) || 1, day, startDate: start };
+  const missed = !id && start < today() ? occurrences({ ...draft, name, type, amountCents: 0, accountId: '', generateFrom: start }, start, today()).length : 0;
+  const cats = l.categories.filter(c => c.kind === (type === 'ingreso' ? 'ingreso' : 'gasto') && !c.archived);
+  const build = (): Recurring => {
+    if (!name.trim()) throw new ValidationError('Pon un nombre (p. ej. «Amazon Prime»).');
+    const c = toCents(amount); if (c === null || c <= 0) throw new ValidationError('Escribe un importe mayor que 0.');
+    if (!l.account(acc)) throw new ValidationError('Elige la cuenta.');
+    if ((type === 'gasto' || type === 'ingreso') && !l.category(cat)) throw new ValidationError('Elige una categoría.');
+    if (type === 'traspaso' && (!l.account(toAcc) || toAcc === acc)) throw new ValidationError('Elige una cuenta de destino distinta.');
+    if (type === 'aportacion' && !l.position(pos)) throw new ValidationError('Elige la inversión.');
+    const n = Number(everyN); if (freq === 'cadaN' && (!Number.isInteger(n) || n < 1 || n > 60)) throw new ValidationError('«Cada N meses» debe ser un número entre 1 y 60.');
+    const f = fee ? toCents(fee) : 0; if (f === null || f < 0) throw new ValidationError('Comisión no válida.');
+    const mc = Number(maxCount); if (endMode === 'cobros' && (!Number.isInteger(mc) || mc < 1)) throw new ValidationError('Indica cuántos cobros.');
+    if (endMode === 'fecha' && (!endDate || endDate < start)) throw new ValidationError('La fecha de fin debe ser posterior al primer cobro.');
+    return {
+      name: name.trim(), type, amountCents: c, accountId: acc!, toAccountId: type === 'traspaso' ? toAcc : undefined,
+      categoryId: type === 'gasto' || type === 'ingreso' ? cat : undefined, positionId: type === 'aportacion' ? pos : undefined,
+      feeCents: (type === 'traspaso' || type === 'aportacion') && f ? f : undefined, notes: notes.trim() || undefined,
+      freq, everyMonths: freq === 'cadaN' ? n : undefined, day, startDate: start,
+      generateFrom: ex ? (ex.generateFrom < start ? start : ex.generateFrom) : (backfill || start >= today() ? start : today()),
+      endDate: endMode === 'fecha' ? endDate : undefined, maxCount: endMode === 'cobros' ? mc : undefined,
+      paused: paused || undefined, confirm: type !== 'aportacion' && confirm ? true : undefined,
+    };
+  };
+  const nxt = (() => { try { const r = build(); return nextOccurrence(r, today()); } catch { return null; } })();
+  return (
+    <Sheet title={id ? 'Editar movimiento fijo' : 'Nuevo movimiento fijo'} onClose={() => open(null)}>
+      <div style={{ marginBottom: 12 }}><Seg value={type} options={REC_TYPES} onChange={v => { setType(v); setCat(undefined); }} /></div>
+      <div className="grid2">
+        <Field label="Nombre"><input className="in" value={name} onChange={e => setName(e.target.value)} placeholder={type === 'ingreso' ? 'Nómina' : type === 'aportacion' ? 'Aportación MSCI' : type === 'traspaso' ? 'Ahorro mensual' : 'Amazon Prime'} autoFocus={!id} /></Field>
+        <AmountInput big={false} label="Importe" value={amount} onChange={setAmount} />
+      </div>
+      {(type === 'gasto' || type === 'ingreso') && <>
+        <AccountChips value={acc} onChange={setAcc} label={type === 'gasto' ? 'Se cobra desde' : 'Entra en'} />
+        <div className="f" style={{ marginBottom: 14 }}>
+          <span className="flabel" id="rcat">Categoría</span>
+          <div className="catgrid" role="radiogroup" aria-labelledby="rcat">
+            {cats.map(c => <button type="button" key={c.id} role="radio" aria-checked={cat === c.id} className={`cat ${cat === c.id ? 'on' : ''}`} onClick={() => setCat(c.id)}><span className="e" aria-hidden>{c.icon}</span>{c.name}</button>)}
+          </div>
+        </div>
+      </>}
+      {type === 'traspaso' && <div className="grid2"><AccountSelect label="Desde" value={acc} onChange={setAcc} /><AccountSelect label="Hacia" value={toAcc} onChange={setToAcc} exclude={acc} /></div>}
+      {type === 'aportacion' && <>
+        <Field label="Inversión">
+          <select className="in" value={pos ?? ''} onChange={e => { setPos(e.target.value); const p = l.position(e.target.value); if (p) setAcc(p.accountId); }}>
+            <option value="" disabled>Elige…</option>
+            {l.positionStates().map(p => <option key={p.id} value={p.id}>{p.pos.name} · {p.pos.platform}</option>)}
+          </select>
+        </Field>
+        <AccountSelect label="Se paga desde" value={acc} onChange={setAcc} />
+        <p className="tiny muted" style={{ marginTop: -6 }}>Se registra con las participaciones estimadas al último precio conocido. Inicio te pedirá las reales cuando las sepas.</p>
+      </>}
+      {(type === 'traspaso' || type === 'aportacion') && <AmountInput big={false} label="Comisión (opcional)" value={fee} onChange={setFee} />}
+      <div className="f" style={{ marginBottom: 12 }}><span className="flabel">Frecuencia</span>
+        <Seg cls="cyan" value={freq} onChange={setFreq} options={[['mensual', 'Mensual'], ['anual', 'Anual'], ['cadaN', 'Cada N meses']]} /></div>
+      <div className="grid2">
+        <Field label={id ? 'Fecha del primer cobro' : 'Fecha del primer cobro (fija el día)'}><input className="in" type="date" value={start} onChange={e => e.target.value && setStart(e.target.value)} /></Field>
+        {freq === 'cadaN' ? <Field label="Cada cuántos meses"><input className="in num" inputMode="numeric" value={everyN} onChange={e => setEveryN(e.target.value.replace(/\D/g, ''))} /></Field> : <div />}
+      </div>
+      <p className="small" style={{ marginTop: -6 }}>📅 {describeFreq(draft)}{nxt ? <> · próximo: <b>{formatDate(nxt.date)}</b></> : null}</p>
+      {missed > 0 && <label className="row" style={{ minHeight: 44, marginBottom: 10 }}><input type="checkbox" checked={backfill} onChange={e => setBackfill(e.target.checked)} style={{ width: 22, height: 22 }} /> Registrar también los {missed} cobro{missed === 1 ? '' : 's'} desde esa fecha hasta hoy</label>}
+      <div className="f" style={{ marginBottom: 12 }}><span className="flabel">Termina</span>
+        <Seg cls="cyan" value={endMode} onChange={setEndMode} options={[['nunca', 'Nunca'], ['fecha', 'En una fecha'], ['cobros', 'Tras N cobros']]} /></div>
+      {endMode === 'fecha' && <Field label="Último cobro como muy tarde"><input className="in" type="date" value={endDate} onChange={e => setEndDate(e.target.value)} /></Field>}
+      {endMode === 'cobros' && <Field label="Número total de cobros"><input className="in num" inputMode="numeric" value={maxCount} onChange={e => setMaxCount(e.target.value.replace(/\D/g, ''))} /></Field>}
+      {type !== 'aportacion' && <label className="row" style={{ minHeight: 44 }}><input type="checkbox" checked={confirm} onChange={e => setConfirm(e.target.checked)} style={{ width: 22, height: 22 }} /> Pedir confirmación del importe (para cobros que cambian, como la luz)</label>}
+      {id && <label className="row" style={{ minHeight: 44 }}><input type="checkbox" checked={paused} onChange={e => setPaused(e.target.checked)} style={{ width: 22, height: 22 }} /> Pausado (no se registran cobros nuevos)</label>}
+      <Field label="Notas (opcional)"><input className="in" value={notes} onChange={e => setNotes(e.target.value)} /></Field>
+      <Err e={err} />
+      <div className="btns">
+        <button className="btn primary" onClick={() => run(async () => {
+          await app.put('recurring', id ?? uid('r'), build());
+          const r = await app.runRecurring();
+          if (r.created.length) setTimeout(() => toast(`Registrado${r.created.length > 1 ? 's' : ''} ${r.created.length} cobro${r.created.length > 1 ? 's' : ''} vencido${r.created.length > 1 ? 's' : ''}`), 2700);
+        }, id ? 'Movimiento fijo actualizado' : 'Movimiento fijo creado')}>Guardar</button>
+        {id && (sure ? <button className="btn danger" onClick={async () => { await app.del('recurring', id); open(null); toast('Movimiento fijo borrado (los cobros ya registrados se conservan)'); }}>Confirmar borrado</button>
+          : <button className="btn danger" onClick={() => setSure(true)}>Borrar</button>)}
+      </div>
+      {id && <p className="tiny dim" style={{ marginTop: 10 }}>Los cambios solo afectan a los cobros futuros. Los ya registrados son movimientos normales: edítalos desde Movimientos.</p>}
+    </Sheet>
+  );
+}
+
 // ---------------- reclasificar Ocio → Alcohol ----------------
 export function AlcoholSheet() {
   const { app, l, open, toast } = useApp();
@@ -543,6 +656,7 @@ export function SheetHost() {
     case 'adjust': return <AdjustForm accountId={s.accountId} />;
     case 'category': return <CategoryForm id={s.id} type={s.type} />;
     case 'alcohol': return <AlcoholSheet />;
+    case 'recurring': return <RecurringForm id={s.id} type={s.type} />;
     case 'txDetail': {
       const t = l.txs.find(x => x.id === s.id);
       if (!t) { open(null); return null; }

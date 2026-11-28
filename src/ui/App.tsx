@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react';
 import { useApp } from './ctx';
 import { SheetHost } from './forms';
 import { Home, Movements, Wealth, Charts } from './pages';
-import { More, Targets, History, Categories, SyncPage, DataPage, Appearance } from './more';
+import { More, Targets, History, Categories, SyncPage, DataPage, Appearance, FixedPage } from './more';
 import { relTime } from './components';
 import { demoOps } from '../core/demo';
 
 const NAV: Array<[string, string, string]> = [['inicio', '🏠', 'Inicio'], ['movimientos', '📋', 'Movimientos'], ['patrimonio', '💼', 'Patrimonio'], ['graficos', '📊', 'Gráficos'], ['mas', '⚙️', 'Más']];
-const SUB: Record<string, string> = { apariencia: 'mas', sincronizacion: 'mas', objetivos: 'mas', historico: 'mas', categorias: 'mas', datos: 'mas' };
+const SUB: Record<string, string> = { fijos: 'mas', apariencia: 'mas', sincronizacion: 'mas', objetivos: 'mas', historico: 'mas', categorias: 'mas', datos: 'mas' };
 
 function SyncPill() {
   const { app, go, syncing } = useApp();
@@ -17,6 +17,28 @@ function SyncPill() {
   const cls = !st?.configured ? 'off' : !st.ok || conflicts || app.meta.lastError ? 'warn' : 'ok';
   const txt = syncing ? 'Sincronizando…' : !st?.configured ? 'Sin sincronizar' : conflicts ? `${conflicts} conflicto${conflicts > 1 ? 's' : ''}` : !st.ok ? 'Sin acceso a carpeta' : `Act. ${relTime(app.meta.lastApplied?.at ?? app.meta.lastCheck)}`;
   return <button className="syncpill" onClick={() => go('sincronizacion')} aria-label={`Sincronización: ${txt}`} data-testid="syncpill"><span className={`dot ${cls}`} />{txt}</button>;
+}
+
+/** Registra los cobros fijos vencidos al abrir la app, tras cada sincronización y al volver a primer plano. */
+function RecurringRunner() {
+  const { app, toast } = useApp();
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setTick(x => x + 1), 5 * 60000);
+    const vis = () => { if (document.visibilityState === 'visible') setTick(x => x + 1); };
+    document.addEventListener('visibilitychange', vis);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', vis); };
+  }, []);
+  useEffect(() => {
+    let alive = true;
+    app.runRecurring().then(r => {
+      if (!alive || !r.created.length) return;
+      const names = [...new Set(r.created.map(c => c.rule.name))];
+      toast(`🔁 Registrado${r.created.length > 1 ? 's' : ''}: ${names.slice(0, 3).join(', ')}${names.length > 3 ? '…' : ''}`);
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, [app.meta.lastCheck, tick]);
+  return null;
 }
 
 function EyeBtn() {
@@ -62,6 +84,7 @@ export function App() {
       case 'sincronizacion': return <SyncPage />;
       case 'datos': return <DataPage />;
       case 'apariencia': return <Appearance />;
+      case 'fijos': return <FixedPage />;
       default: return <Home />;
     }
   })();
@@ -88,6 +111,7 @@ export function App() {
       </nav>
       {(page === 'inicio' || page === 'movimientos') && <button className="fab" onClick={() => open({ kind: 'tx', type: 'gasto' })} aria-label="Registrar gasto">＋ Gasto</button>}
       <SheetHost />
+      <RecurringRunner />
     </div>
   );
 }

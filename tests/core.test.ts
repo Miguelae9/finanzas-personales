@@ -319,3 +319,73 @@ describe('v1.1: Alcohol, presupuestos y valoraciones', () => {
     expect(l.txs.find(t => t.notes === 'Lunacid')?.categoryId).toBe('cat-ocio');
   });
 });
+
+describe('v1.2: movimientos fijos', async () => {
+  const R = await import('../src/core/recurring');
+  const base = { name: 'Gimnasio', type: 'gasto' as const, amountCents: 3500, accountId: 'acc-efectivo', categoryId: 'cat-estilo-vida', freq: 'mensual' as const, day: 31, startDate: '2026-01-31', generateFrom: '2026-01-31' };
+  it('fechas: día 31, anual y cada N meses, fin y número de cobros', () => {
+    expect(R.occurrences(base, '2026-01-01', '2026-04-30').map(o => o.date)).toEqual(['2026-01-31', '2026-02-28', '2026-03-31', '2026-04-30']);
+    expect(R.occurrences({ ...base, freq: 'anual', day: 15, startDate: '2025-03-15' }, '2025-01-01', '2027-12-31').map(o => o.date)).toEqual(['2025-03-15', '2026-03-15', '2027-03-15']);
+    expect(R.occurrences({ ...base, freq: 'cadaN', everyMonths: 3, day: 10, startDate: '2026-01-10' }, '2026-01-01', '2026-12-31').map(o => o.date)).toEqual(['2026-01-10', '2026-04-10', '2026-07-10', '2026-10-10']);
+    expect(R.occurrences({ ...base, maxCount: 2 }, '2026-01-01', '2026-12-31')).toHaveLength(2);
+    expect(R.occurrences({ ...base, endDate: '2026-03-01' }, '2026-01-01', '2026-12-31')).toHaveLength(2);
+    expect(R.monthlyEquivalent({ ...base, freq: 'anual', amountCents: 4990 })).toBe(416);
+    expect(R.describeFreq({ ...base, day: 5 })).toBe('El día 5 de cada mes');
+  });
+  it('registra los vencidos una sola vez, sin atrasados si no se piden, y respeta los borrados', async () => {
+    const A = await mk();
+    await A.put('recurring', 'gym', { ...base, day: 5, startDate: '2026-09-05', generateFrom: '2026-11-01' });
+    const r1 = await A.runRecurring('2026-11-28');
+    expect(r1.created.map(c => c.date)).toEqual(['2026-11-05']); // septiembre y octubre no (sin atrasados)
+    expect((await A.runRecurring('2026-11-28')).created).toHaveLength(0);
+    const l = new Ledger(A.store);
+    const t = l.txs.find(x => x.recurringId === 'gym')!;
+    expect([t.id, t.type, t.amountCents, t.notes]).toEqual(['rec-gym-2026-11', 'gasto', 3500, 'Gimnasio']);
+    expect(l.accountBalance(l.account('acc-efectivo')!)).toBe(-3500);
+    await A.del('tx', t.id); // el usuario borra el cobro de este mes
+    expect((await A.runRecurring('2026-11-28')).created).toHaveLength(0);
+    expect((await A.runRecurring('2026-12-06')).created.map(c => c.date)).toEqual(['2026-12-05']);
+    // con atrasados
+    const B = await mk();
+    await B.put('recurring', 'gym', { ...base, day: 5, startDate: '2026-09-05', generateFrom: '2026-09-05' });
+    expect((await B.runRecurring('2026-11-28')).created.map(c => c.date)).toEqual(['2026-09-05', '2026-10-05', '2026-11-05']);
+  });
+  it('si móvil y PC registran el mismo cobro, al sincronizar queda uno y sin conflictos', async () => {
+    const { mkdtempSync } = await import('node:fs');
+    const dA = mkdtempSync(path.join(tmpdir(), 'recA-')), dB = mkdtempSync(path.join(tmpdir(), 'recB-'));
+    const A = await mk(new NodeFolder(dA), 'Móvil'), B = await mk(new NodeFolder(dB), 'PC');
+    await A.put('recurring', 'prime', { ...base, name: 'Amazon Prime', amountCents: 499, categoryId: 'cat-suscripciones', day: 12, startDate: '2026-11-12', generateFrom: '2026-11-12' });
+    await A.sync(); await syncthingCopy(dA, dB); await B.sync();
+    await A.runRecurring('2026-12-20'); await B.runRecurring('2026-12-20');
+    await A.sync(); await B.sync(); await syncthingCopy(dA, dB); await syncthingCopy(dB, dA); await A.sync(); await B.sync();
+    for (const X of [A, B]) {
+      expect(new Ledger(X.store).txs.filter(t => t.recurringId === 'prime').map(t => t.date)).toEqual(['2026-12-12', '2026-11-12']);
+      expect(X.store.openConflicts()).toHaveLength(0);
+    }
+  });
+  it('confirmación, aportaciones con participaciones estimadas e ingresos', async () => {
+    const A = await mk(); await A.importOps(demoOps());
+    await A.put('recurring', 'luz', { ...base, name: 'Luz', day: 3, startDate: '2026-11-03', generateFrom: '2026-11-03', confirm: true });
+    await A.put('recurring', 'aport', { name: 'Aportación MSCI', type: 'aportacion', amountCents: 5000, accountId: 'demo-acc-myi', positionId: 'demo-pos-msci', freq: 'mensual', day: 5, startDate: '2026-11-05', generateFrom: '2026-11-05' });
+    await A.put('recurring', 'nomina', { name: 'Nómina', type: 'ingreso', amountCents: 120000, accountId: 'acc-efectivo', categoryId: 'cat-in-trabajo', freq: 'mensual', day: 28, startDate: '2026-11-28', generateFrom: '2026-11-28' });
+    const r = await A.runRecurring('2026-11-28');
+    expect(r.created.map(c => c.rule.name).sort()).toEqual(['Aportación MSCI', 'Nómina']);
+    expect(r.pending.map(p => [p.rule.name, p.reason])).toEqual([['Luz', 'confirmar']]);
+    const l = new Ledger(A.store);
+    const ap = l.txs.find(t => t.recurringId === 'aport')!;
+    expect(ap.type).toBe('compra'); expect(ap.unitsPending).toBe(true);
+    expect(Number(ap.units)).toBeCloseTo(5000 / 100 / (30920 / 100 / 25.13), 4); // 50 € al precio de 12,30 €/part.
+    expect(l.accountBalance(l.account('demo-acc-myi')!)).toBe(7 - 5000);
+    expect(l.periodTotals('2026-11-01', '2026-11-30').income).toBe(120000);
+  });
+  it('avisa si un cobro previsto dejará una cuenta en negativo', async () => {
+    const A = await mk(); await A.importOps(demoOps());
+    const day = new Date(); day.setDate(day.getDate() + 3);
+    const d = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
+    await A.put('recurring', 'gym', { ...base, accountId: 'demo-acc-myi', day: day.getDate(), startDate: d, generateFrom: d });
+    const w = R.forecastShortfalls(A.store, new Ledger(A.store), 31);
+    expect(w).toHaveLength(1);
+    expect([w[0].accountId, w[0].date, w[0].needed]).toEqual(['demo-acc-myi', d, 3493]);
+    expect(R.upcoming(A.store, 31)[0].rule.name).toBe('Gimnasio');
+  });
+});

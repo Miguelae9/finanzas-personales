@@ -16,7 +16,8 @@ export type Sheet =
   | { kind: 'adjust'; accountId: string }
   | { kind: 'category'; id?: string; type?: 'gasto' | 'ingreso' }
   | { kind: 'txDetail'; id: string }
-  | { kind: 'alcohol' };
+  | { kind: 'alcohol' }
+  | { kind: 'recurring'; id?: string; type?: 'gasto' | 'ingreso' | 'traspaso' | 'aportacion' };
 
 // Preferencias de este dispositivo (no se sincronizan)
 export interface Prefs { theme: string; hidden: boolean; staleDays: number }

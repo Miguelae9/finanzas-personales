@@ -8,10 +8,11 @@ const shots = process.env.SHOTS ?? '';
 import { existsSync } from 'node:fs';
 const exe = '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome';
 const b = await chromium.launch(existsSync(exe) ? { executablePath: exe } : {});
-const pages = ['inicio', 'movimientos', 'patrimonio:cuentas', 'patrimonio:inversiones', 'patrimonio:prestamos', 'graficos', 'mas', 'apariencia', 'sincronizacion', 'objetivos', 'historico', 'categorias', 'datos', 'sheet:gasto', 'sheet:cambio', 'sheet:inversion', 'sheet:alcohol'];
+const pages = ['fijos', 'sheet:fijo', 'inicio', 'movimientos', 'patrimonio:cuentas', 'patrimonio:inversiones', 'patrimonio:prestamos', 'graficos', 'mas', 'apariencia', 'sincronizacion', 'objetivos', 'historico', 'categorias', 'datos', 'sheet:gasto', 'sheet:cambio', 'sheet:inversion', 'sheet:alcohol'];
 let problems = 0;
 const ctx = await b.newContext({ locale: 'es-ES', timezoneId: 'Europe/Madrid' });
 const p = await ctx.newPage();
+if (process.env.THEME) await p.addInitScript(t => localStorage.setItem('tema', t), process.env.THEME);
 p.on('pageerror', e => { console.log('PAGEERROR', e.message); problems++; });
 await p.setViewportSize({ width: 1280, height: 800 });
 await p.goto(url); await p.waitForTimeout(500);
@@ -25,6 +26,12 @@ await p.evaluate(async () => {
   await a.put('category', 'cat-alimentacion', { ...a.store.get('category', 'cat-alimentacion'), budgetCents: 15000 });
   await a.put('tx', 'gx1', { type: 'gasto', date: new Date().toISOString().slice(0, 10), amountCents: 3450, accountId: 'acc-efectivo', categoryId: 'cat-alcohol', notes: 'Cañas con un nombre de nota bastante largo para probar' });
   await a.put('tx', 'gx3', { type: 'gasto', date: '2026-11-02', amountCents: 280, accountId: 'acc-efectivo', categoryId: 'cat-ocio', notes: 'Cervezas con Isra' });
+  const d = new Date(); d.setDate(d.getDate() + 3); const iso = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+  await a.put('recurring', 'r1', { name: 'Gimnasio', type: 'gasto', amountCents: 3500, accountId: 'demo-acc-myi', categoryId: 'cat-estilo-vida', freq: 'mensual', day: d.getDate(), startDate: iso(d), generateFrom: iso(d) });
+  await a.put('recurring', 'r2', { name: 'Amazon Prime', type: 'gasto', amountCents: 4990, accountId: 'acc-efectivo', categoryId: 'cat-suscripciones', freq: 'anual', day: 15, startDate: '2026-03-15', generateFrom: '2026-03-15' });
+  await a.put('recurring', 'r3', { name: 'Luz', type: 'gasto', amountCents: 4200, accountId: 'acc-efectivo', categoryId: 'cat-hogar', freq: 'mensual', day: 1, startDate: '2026-11-01', generateFrom: '2026-11-01', confirm: true });
+  await a.put('recurring', 'r4', { name: 'Aportación MSCI World', type: 'aportacion', amountCents: 5000, accountId: 'demo-acc-myi', positionId: 'demo-pos-msci', freq: 'mensual', day: 2, startDate: '2026-11-02', generateFrom: '2026-11-02' });
+  await a.runRecurring();
   await a.put('tx', 'gx2', { type: 'gasto', date: new Date().toISOString().slice(0, 10), amountCents: 123456, accountId: 'demo-acc-tr', categoryId: 'cat-alimentacion', notes: 'Compra grande' });
 });
 const audit = async (label) => p.evaluate((label) => {
@@ -62,7 +69,7 @@ for (const w of widths) {
     const [kind, arg] = pg.split(':');
     if (kind === 'sheet') {
       await p.evaluate(() => { location.hash = 'inicio'; }); await p.waitForTimeout(150);
-      const opener = { gasto: () => p.locator('.quick .qbtn').first().click(), cambio: () => p.getByRole('button', { name: /Comprar \/ vender/ }).first().click(), alcohol: () => p.getByRole('button', { name: 'Revisar' }).first().click(), inversion: async () => { await p.evaluate(() => { location.hash = 'patrimonio'; }); await p.waitForTimeout(100); await p.getByRole('tab', { name: 'Inversiones' }).click(); await p.getByRole('button', { name: 'Editar' }).first().click(); } }[arg];
+      const opener = { fijo: async () => { await p.evaluate(() => { location.hash = 'fijos'; }); await p.waitForTimeout(100); await p.getByRole('button', { name: '+ Gasto fijo' }).click(); }, gasto: () => p.locator('.quick .qbtn').first().click(), cambio: () => p.getByRole('button', { name: /Comprar \/ vender/ }).first().click(), alcohol: () => p.getByRole('button', { name: 'Revisar' }).first().click(), inversion: async () => { await p.evaluate(() => { location.hash = 'patrimonio'; }); await p.waitForTimeout(100); await p.getByRole('tab', { name: 'Inversiones' }).click(); await p.getByRole('button', { name: 'Editar' }).first().click(); } }[arg];
       try { await opener(); } catch (e) { console.log(`no se pudo abrir ${arg} @${w}`); continue; }
     } else {
       await p.evaluate(h => { location.hash = h; }, kind); await p.waitForTimeout(120);

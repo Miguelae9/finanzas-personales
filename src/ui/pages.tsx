@@ -3,9 +3,11 @@ import { useApp } from './ctx';
 import { Money, PeriodPicker, makePeriod, periodLabel, Seg, usePersisted, relTime, type Period } from './components';
 import { HBars, IncomeExpense, WorthLine, PlatformBars, TargetBars, COLORS } from './charts';
 import { formatDate, today, addDays, type Tx, type ISODate } from '../core/types';
-import { formatEuro, formatDec } from '../core/money';
+import { formatEuro, formatDec, parseDec } from '../core/money';
 import { ASSET_CLASS_LABEL, type Ledger } from '../core/ledger';
 import { ocioCandidates } from '../core/alcohol';
+import { dueRecurring, upcoming, forecastShortfalls, ruleTx } from '../core/recurring';
+import { toCents, amountStr } from './components';
 
 type T = Tx & { id: string };
 export function txView(t: T, l: Ledger) {
@@ -28,7 +30,7 @@ export function TxItem({ t }: { t: T }) {
   return (
     <button className="item" onClick={() => open({ kind: 'txDetail', id: t.id })}>
       <div className="ico" aria-hidden>{v.icon}</div>
-      <div className="grow"><div className="t ellipsis">{v.title}</div><div className="s ellipsis">{v.sub}</div></div>
+      <div className="grow"><div className="t ellipsis">{v.title}</div><div className="s ellipsis">{t.recurringId ? '🔁 ' : ''}{t.unitsPending ? '⏳ participaciones por confirmar · ' : ''}{v.sub}</div></div>
       <div className={`amt num ${v.cls}`}>{v.neutral ? formatEuro(v.amount) : formatEuro(v.amount, { sign: true })}</div>
     </button>
   );
@@ -94,12 +96,22 @@ export function Home() {
   const stale = l.staleValuations(prefs.staleDays);
   const budgetDay = p.kind === 'mes' ? p.from : today();
   const budgets = l.budgets(budgetDay);
+  const { app } = useApp();
+  const due = useMemo(() => dueRecurring(app.store, l), [l]);
+  const next = useMemo(() => upcoming(app.store, 31), [l]);
+  const shortfalls = useMemo(() => forecastShortfalls(app.store, l, 31), [l]);
+  const unitsPending = l.txs.filter(t => t.unitsPending);
   const alc = ocioCandidates(l).likely.length;
   const alcSeen = (() => { try { return localStorage.getItem('alcohol-revisado') === '1'; } catch { return false; } })();
   return (
     <>
       <ConflictAlert />
       {alc > 0 && !alcSeen && <div className="alert row between wrap"><span>🍺 <b>Nueva categoría Alcohol.</b> Hay {alc} gastos de Ocio que parecen de alcohol.</span><button className="btn sm cyan" onClick={() => open({ kind: 'alcohol' })}>Revisar</button></div>}
+      {shortfalls.map(w => (
+        <div className="alert row between wrap" role="alert" key={w.accountId}>
+          <span>⚠️ El <b>{formatDate(w.date)}</b>, «{w.rule.name}» ({formatEuro(w.rule.amountCents)}) dejará <b>{l.account(w.accountId)?.name}</b> en <span className="num neg">{formatEuro(w.balanceAfter)}</span>. Faltan <b className="num">{formatEuro(w.needed)}</b>.</span>
+          <button className="btn sm cyan" onClick={() => open({ kind: 'transfer', to: w.accountId, from: l.accounts.find(a => a.id !== w.accountId)?.id })}>Mover dinero</button>
+        </div>))}
       {stale.length > 0 && <div className="alert warnbox" role="status">
         <b>⏰ Valores por actualizar</b>
         <div className="list">{stale.map(s => (
@@ -109,6 +121,7 @@ export function Home() {
           </div>))}</div>
       </div>}
       <div className="dash cols2 m3">
+
           <div className="card hero">
             <div className="label">Patrimonio total</div>
             <div className="big num" data-testid="patrimonio">{formatEuro(w.total)}</div>
@@ -127,6 +140,15 @@ export function Home() {
             <button className="qbtn" onClick={() => open({ kind: 'loan' })} style={{ gridColumn: 'span 1' }}><span className="ic" aria-hidden>🤝</span>Préstamo</button>
             <button className="qbtn" onClick={() => open({ kind: 'repay' })} disabled={!loans.length}><span className="ic" aria-hidden>↩️</span>Devolución</button>
           </div></div>
+          {(due.pending.length > 0 || unitsPending.length > 0) && <div className="card">
+            <h2>🔁 Por confirmar</h2>
+            {due.pending.map(p => <PendingRow key={p.rid} p={p} />)}
+            {unitsPending.map(t => (
+              <div className="row between wrap" key={t.id} style={{ padding: '8px 0', borderBottom: '1px solid rgba(var(--line-rgb),.5)', gap: 8 }}>
+                <span className="small">📈 {t.notes} · {formatDate(t.date)}<div className="tiny muted">Participaciones estimadas: {formatDec(parseDec(t.units) ?? 0n, 6)}. Escribe las reales.</div></span>
+                <button className="btn sm" onClick={() => open({ kind: 'txDetail', id: t.id })}>Confirmar</button>
+              </div>))}
+          </div>}
           <div className="card">
             <PeriodPicker p={p} onChange={setP} kinds={['dia', 'semana', 'mes', 'año', 'rango']} />
             <div className="kpis" style={{ gridTemplateColumns: 'repeat(2, minmax(0,1fr))' }}>
@@ -148,6 +170,16 @@ export function Home() {
             <div className="row between"><h2>Últimos movimientos</h2><button className="btn sm ghost" onClick={() => go('movimientos')}>Ver todos</button></div>
             {recent.length ? <div className="list">{recent.map(t => <TxItem key={t.id} t={t} />)}</div> : <div className="empty">Aún no hay movimientos. Pulsa «Gasto» para registrar el primero.</div>}
           </div>
+          {next.length > 0 && <div className="card">
+            <div className="row between"><h2>Próximos cobros <span className="sub">31 días</span></h2><button className="btn sm ghost" onClick={() => go('fijos')}>Ver fijos</button></div>
+            <div className="list">{next.slice(0, 6).map((u, i) => (
+              <div className="item" key={i} style={{ minHeight: 52 }}>
+                <div className="ico" aria-hidden>{u.rule.type === 'ingreso' ? '💰' : u.rule.type === 'traspaso' ? '🔀' : u.rule.type === 'aportacion' ? '📈' : l.category(u.rule.categoryId)?.icon ?? '🔁'}</div>
+                <div className="grow"><div className="t ellipsis small">{u.rule.name}</div><div className="s">{formatDate(u.date)} · {l.account(u.rule.accountId)?.name}</div></div>
+                <div className={`amt num small ${u.sign > 0 ? 'pos' : u.rule.type === 'gasto' ? 'neg' : 'muted'}`}>{u.sign > 0 || u.rule.type !== 'gasto' ? formatEuro(u.amountCents) : formatEuro(-u.amountCents)}</div>
+              </div>))}</div>
+            {next.length > 6 && <p className="tiny dim">y {next.length - 6} más…</p>}
+          </div>}
           {budgets.length > 0 && <div className="card">
             <h2>Presupuestos <span className="sub">{periodLabel(makePeriod('mes', budgetDay))}</span></h2>
             {budgets.map(b => (
@@ -169,6 +201,29 @@ export function Home() {
     </>
   );
 }
+function PendingRow({ p }: { p: ReturnType<typeof dueRecurring>['pending'][number] }) {
+  const { app, l, open, toast } = useApp();
+  const [amount, setAmount] = useState(amountStr(p.rule.amountCents));
+  if (p.reason === 'sin-precio') return (
+    <div className="row between wrap" style={{ padding: '8px 0', borderBottom: '1px solid rgba(var(--line-rgb),.5)', gap: 8 }}>
+      <span className="small">📈 {p.rule.name} · {formatDate(p.occ.date)}<div className="tiny muted">Sin precio conocido para estimar participaciones: actualiza el valor de la inversión.</div></span>
+      <button className="btn sm" onClick={() => p.rule.positionId && open({ kind: 'valuation', positionId: p.rule.positionId })}>Actualizar valor</button>
+    </div>);
+  return (
+    <div style={{ padding: '8px 0', borderBottom: '1px solid rgba(var(--line-rgb),.5)' }}>
+      <div className="small"><b>{p.rule.name}</b> · {formatDate(p.occ.date)} · {l.account(p.rule.accountId)?.name}</div>
+      <div className="row wrap" style={{ gap: 8, marginTop: 6 }}>
+        <input className="in num" style={{ flex: '1 1 110px', minHeight: 44 }} inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value.replace(/[^\d.,]/g, ''))} aria-label={`Importe real de ${p.rule.name}`} />
+        <button className="btn sm primary" onClick={async () => {
+          const c = toCents(amount); if (c === null || c <= 0) { toast('Importe no válido'); return; }
+          const tx = ruleTx(l, p.rule, p.occ.date, c); if (!tx) return;
+          await app.put('tx', p.rid, tx); toast(`${p.rule.name} registrado`);
+        }}>Confirmar</button>
+        <button className="btn sm ghost" onClick={async () => { await app.del('tx', p.rid); toast('Cobro saltado este periodo'); }}>Saltar</button>
+      </div>
+    </div>);
+}
+
 function Row({ k, v, bold, hint }: { k: string; v: number; bold?: boolean; hint?: string }) {
   return <div className="row between" style={{ padding: '7px 0', borderBottom: '1px solid rgba(38,45,92,.5)', fontWeight: bold ? 800 : 500 }}><span>{k}{hint && <div className="tiny dim">{hint}</div>}</span><span className={`num ${v < 0 ? 'neg' : v > 0 ? 'pos' : ''}`}>{formatEuro(v, { sign: true })}</span></div>;
 }

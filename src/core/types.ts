@@ -47,6 +47,31 @@ export interface Tx {
   feeCents?: Cents; // traspaso/compra/venta
   linkId?: string; // agrupa venta+compra vinculadas
   loanId?: string; // devolución
+  recurringId?: string; // generado por un movimiento fijo
+  unitsPending?: boolean; // aportación periódica con participaciones estimadas, pendientes de confirmar
+}
+
+export type RecurringType = 'gasto' | 'ingreso' | 'traspaso' | 'aportacion';
+export type RecurringFreq = 'mensual' | 'anual' | 'cadaN';
+export interface Recurring {
+  name: string;
+  type: RecurringType;
+  amountCents: Cents;
+  accountId: string; // de dónde sale (gasto/traspaso/aportación) o dónde entra (ingreso)
+  toAccountId?: string; // traspaso
+  categoryId?: string; // gasto/ingreso
+  positionId?: string; // aportación
+  feeCents?: Cents;
+  notes?: string;
+  freq: RecurringFreq;
+  everyMonths?: number; // cadaN
+  day: number; // 1-31 (si el mes es más corto, el último día)
+  startDate: ISODate; // fecha del primer cobro
+  generateFrom: ISODate; // no se generan cobros anteriores a esta fecha (atrasados opcionales)
+  endDate?: ISODate;
+  maxCount?: number; // número total de cobros
+  paused?: boolean;
+  confirm?: boolean; // pedir confirmación del importe en vez de registrarlo solo
 }
 
 export interface Loan {
@@ -91,9 +116,10 @@ export interface Collections {
   category: Category;
   settings: Targets | Record<string, unknown>;
   snapshot: Snapshot;
+  recurring: Recurring;
 }
 export type Col = keyof Collections;
-export const COLS: Col[] = ['account', 'position', 'valuation', 'tx', 'loan', 'category', 'settings', 'snapshot'];
+export const COLS: Col[] = ['account', 'position', 'valuation', 'tx', 'loan', 'category', 'settings', 'snapshot', 'recurring'];
 
 export interface Op {
   id: string; // id único de esta versión

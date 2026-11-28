@@ -12,10 +12,12 @@ import { fileIO, platform } from '../platform/folders';
 import { BACKUP_DIR } from '../core/sync';
 import { THEMES } from './themes';
 import { ocioCandidates } from '../core/alcohol';
+import { describeFreq, monthlyEquivalent, nextOccurrence } from '../core/recurring';
 
 export function More() {
   const { go } = useApp();
   const items: Array<[string, string, string, string]> = [
+    ['fijos', '🔁', 'Gastos e ingresos fijos', 'Suscripciones, gimnasio, nómina, aportaciones…'],
     ['apariencia', '🎨', 'Apariencia', 'Tema, modo discreto y avisos de este dispositivo'],
     ['sincronizacion', '🔄', 'Sincronización', 'Carpeta de Syncthing y estado'],
     ['objetivos', '🎯', 'Objetivos', '15 % líquido · 75 % fondos · 10 % ETFs y otros'],
@@ -33,6 +35,58 @@ export function More() {
   );
 }
 
+// ================= FIJOS =================
+export function FixedPage() {
+  const { l, open } = useApp();
+  const rs = l.recurrings;
+  const active = rs.filter(r => !r.paused);
+  const monthly = (t: string[]) => active.filter(r => t.includes(r.type)).reduce((s, r) => s + monthlyEquivalent(r), 0);
+  const out = monthly(['gasto']), inc = monthly(['ingreso']), inv = monthly(['aportacion']);
+  const ico = (r: (typeof rs)[number]) => r.type === 'traspaso' ? '🔀' : r.type === 'aportacion' ? '📈' : l.category(r.categoryId)?.icon ?? '🔁';
+  const sect = (types: string[], title: string) => {
+    const xs = rs.filter(r => types.includes(r.type));
+    if (!xs.length) return null;
+    return (
+      <div className="card" key={title}>
+        <h2>{title}</h2>
+        <div className="list">{xs.map(r => { const n = nextOccurrence(r); return (
+          <button className="item" key={r.id} onClick={() => open({ kind: 'recurring', id: r.id })}>
+            <div className="ico" aria-hidden>{ico(r)}</div>
+            <div className="grow"><div className="t ellipsis">{r.name} {r.paused && <span className="badge">pausado</span>} {r.confirm && <span className="badge cyan">confirmar</span>}</div>
+              <div className="s">{describeFreq(r)} · {r.type === 'traspaso' ? `${l.account(r.accountId)?.name} → ${l.account(r.toAccountId)?.name}` : l.account(r.accountId)?.name}</div>
+              <div className="s">{r.paused ? 'En pausa' : n ? `Próximo: ${formatDate(n.date)}` : 'Terminado'}</div></div>
+            <div className={`amt num ${r.type === 'ingreso' ? 'pos' : r.type === 'gasto' ? 'neg' : 'muted'}`}>{formatEuro(r.amountCents)}{r.freq !== 'mensual' && <div className="tiny dim">≈ {formatEuro(monthlyEquivalent(r))}/mes</div>}</div>
+          </button>); })}</div>
+      </div>
+    );
+  };
+  return (
+    <>
+      <h1 className="page-title">Gastos e ingresos fijos</h1>
+      <div className="card">
+        <p className="small muted" style={{ marginTop: 0 }}>Lo que se repite cada mes, cada año o cada N meses. La app lo apunta sola el día del cobro (al abrirla) y te avisa si una cuenta no va a tener saldo suficiente.</p>
+        <div className="kpis" style={{ marginBottom: 12 }}>
+          <div className="kpi"><div className="k">Gastos fijos / mes</div><div className="v num neg">{formatEuro(out)}</div></div>
+          <div className="kpi"><div className="k">Ingresos fijos / mes</div><div className="v num pos">{formatEuro(inc)}</div></div>
+          <div className="kpi"><div className="k">Aportaciones / mes</div><div className="v num">{formatEuro(inv)}</div></div>
+          <div className="kpi"><div className="k">Margen fijo / mes</div><div className={`v num ${inc - out < 0 ? 'neg' : ''}`}>{formatEuro(inc - out - inv, { sign: true })}</div></div>
+        </div>
+        <div className="btns">
+          <button className="btn primary" onClick={() => open({ kind: 'recurring', type: 'gasto' })}>+ Gasto fijo</button>
+          <button className="btn cyan" onClick={() => open({ kind: 'recurring', type: 'ingreso' })}>+ Ingreso fijo</button>
+          <button className="btn" onClick={() => open({ kind: 'recurring', type: 'traspaso' })}>+ Traspaso o aportación</button>
+        </div>
+      </div>
+      {!rs.length && <div className="card empty">Aún no tienes movimientos fijos. Empieza por Amazon Prime o el gimnasio.</div>}
+      <div className="cols2">
+        {sect(['gasto'], 'Gastos fijos')}
+        {sect(['ingreso'], 'Ingresos fijos')}
+        {sect(['traspaso', 'aportacion'], 'Traspasos y aportaciones')}
+      </div>
+    </>
+  );
+}
+
 // ================= APARIENCIA =================
 export function Appearance() {
   const { prefs, setPrefs, toast } = useApp();
@@ -43,23 +97,28 @@ export function Appearance() {
       <p className="small muted" style={{ marginTop: -6 }}>Estos ajustes son solo de este dispositivo: el móvil y el PC pueden tener temas distintos.</p>
       <div className="card">
         <h2>Tema</h2>
-        <div className="themegrid" role="radiogroup" aria-label="Tema">
-          {THEMES.map(t => (
-            <button key={t.id} role="radio" aria-checked={prefs.theme === t.id} className={`themecard ${prefs.theme === t.id ? 'on' : ''}`} onClick={() => setPrefs({ theme: t.id })}
-              style={{ background: t.v.bg, borderColor: prefs.theme === t.id ? t.v.a1 : t.v.line, color: t.v.text }}>
-              <div className="tprev" style={{ background: t.v.card, borderColor: t.v.line }}>
-                <div style={{ color: t.v.muted, fontSize: '.65rem', fontWeight: 700 }}>PATRIMONIO</div>
-                <div style={{ color: t.v.text, fontWeight: 900, fontSize: '1.05rem' }} className="num">1.093,94 €</div>
-                <div className="row" style={{ gap: 4, marginTop: 6 }}>
-                  {[t.v.charts?.[0] ?? t.v.a1, t.v.charts?.[1] ?? t.v.a2, t.v.charts?.[2] ?? t.v.c3, t.v.charts?.[3] ?? t.v.c4].map((c, i) => <span key={i} style={{ background: c, height: 8, flex: 1, borderRadius: 4 }} />)}
+        {([['Oscuros', THEMES.filter(t => !t.light)], ['Claros', THEMES.filter(t => t.light)]] as const).map(([title, list]) => (
+          <div key={title} style={{ marginBottom: 12 }}>
+            <div className="group-title"><span>{title}</span></div>
+            <div className="themegrid" role="radiogroup" aria-label={`Temas ${title.toLowerCase()}`}>
+          {list.map(t => (
+              <button key={t.id} role="radio" aria-checked={prefs.theme === t.id} className={`themecard ${prefs.theme === t.id ? 'on' : ''}`} onClick={() => setPrefs({ theme: t.id })}
+                style={{ background: t.v.bg, borderColor: prefs.theme === t.id ? t.v.a1 : t.v.line, color: t.v.text }}>
+                <div className="tprev" style={{ background: t.v.card, borderColor: t.v.line }}>
+                  <div style={{ color: t.v.muted, fontSize: '.65rem', fontWeight: 700 }}>PATRIMONIO</div>
+                  <div style={{ color: t.v.text, fontWeight: 900, fontSize: '1.05rem' }} className="num">1.093,94 €</div>
+                  <div className="row" style={{ gap: 4, marginTop: 6 }}>
+                    {[t.v.charts?.[0] ?? t.v.a1, t.v.charts?.[1] ?? t.v.a2, t.v.charts?.[2] ?? t.v.c3, t.v.charts?.[3] ?? t.v.c4].map((c, i) => <span key={i} style={{ background: c, height: 8, flex: 1, borderRadius: 4 }} />)}
+                  </div>
+                  <div style={{ marginTop: 8, height: 22, borderRadius: 7, background: `linear-gradient(135deg, ${t.v.a2}, ${t.v.btn2})` }} />
                 </div>
-                <div style={{ marginTop: 8, height: 22, borderRadius: 7, background: `linear-gradient(135deg, ${t.v.a2}, ${t.v.btn2})` }} />
-              </div>
-              <div className="tname">{prefs.theme === t.id ? '✓ ' : ''}{t.name}</div>
-              <div className="tdesc" style={{ color: t.v.muted }}>{t.desc}</div>
-            </button>
-          ))}
-        </div>
+                <div className="tname">{prefs.theme === t.id ? '✓ ' : ''}{t.name}</div>
+                <div className="tdesc" style={{ color: t.v.muted }}>{t.desc}</div>
+              </button>
+            ))}
+            </div>
+          </div>
+        ))}
       </div>
       <div className="cols2">
         <div className="card">

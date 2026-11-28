@@ -1,6 +1,6 @@
 // Cálculos derivados: saldos, posiciones, totales, distribución y evolución.
 // Nada de esto se guarda: se recalcula a partir de los registros, así los dispositivos siempre cuadran.
-import type { Account, AssetClass, ISODate, Loan, Position, Targets, Tx, Valuation, Category } from './types';
+import type { Account, AssetClass, ISODate, Loan, Position, Targets, Tx, Valuation, Category, Recurring } from './types';
 import { addDays, today } from './types';
 import { parseDec, valueCents, priceFrom, mulDivCents, type Cents } from './money';
 import type { Store } from './store';
@@ -26,6 +26,7 @@ export class Ledger {
   readonly valuations: WithId<Valuation>[];
   readonly categories: WithId<Category>[];
   readonly targets: Targets;
+  readonly recurrings: WithId<Recurring>[];
 
   constructor(store: Store) {
     this.accounts = store.list('account').sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.platform.localeCompare(b.platform) || a.name.localeCompare(b.name));
@@ -34,6 +35,7 @@ export class Ledger {
     this.loans = store.list('loan').sort((a, b) => (a.date < b.date ? 1 : -1));
     this.valuations = store.list('valuation');
     this.categories = store.list('category').sort((a, b) => a.order - b.order);
+    this.recurrings = store.list('recurring').sort((a, b) => a.name.localeCompare(b.name));
     const t = store.get('settings', 'targets') as Targets | undefined;
     this.targets = t ?? DEFAULT_TARGETS;
   }

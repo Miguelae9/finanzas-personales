@@ -4,6 +4,9 @@ import { applySeeds } from './seed';
 import type { Col, Collections, Conflict, Op } from './types';
 import { OPS_DIR, BACKUP_DIR, parseOpsFile, opsFileName, type FolderAdapter, type SyncMeta, type OpsFile } from './sync';
 import { buildBackup } from './backup';
+import { Ledger } from './ledger';
+import { dueRecurring } from './recurring';
+import { today } from './types';
 
 export interface Persistence {
   load(): Promise<{ ops: Op[]; meta: SyncMeta | null }>;
@@ -204,6 +207,18 @@ export class FinanzasApp {
     if (ef && ef.openingDate === '2026-10-04') ch.push({ col: 'account', rid: 'acc-efectivo', data: { ...ef, openingCents: 0, openingDate: '2000-01-01' } });
     if (ch.length) await this.commit(ch);
     return changes.length;
+  }
+
+  private recurringRunning = false;
+  /** Registra los cobros fijos vencidos que falten. Devuelve lo creado para avisar al usuario. */
+  async runRecurring(day: string = today()) {
+    if (this.recurringRunning) return { created: [], pending: [] };
+    this.recurringRunning = true;
+    try {
+      const due = dueRecurring(this.store, new Ledger(this.store), day);
+      if (due.changes.length) await this.commit(due.changes);
+      return { created: due.created, pending: due.pending };
+    } finally { this.recurringRunning = false; }
   }
 
   async setDeviceName(name: string) { this.meta.deviceName = name; await this.persistence.saveMeta(this.meta); this.onChange.forEach(f => f()); }

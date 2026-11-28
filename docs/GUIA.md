@@ -88,6 +88,25 @@ Si el coste no cuadra con el valor (por ejemplo, el precio de una sola participa
 
 La línea «+X € (Y %) vs coste» es tu **ganancia o pérdida**: valor actual − coste total.
 
+### Gastos e ingresos fijos
+Para lo que se repite, como Amazon Prime, el gimnasio o la nómina, ve a **Más → Gastos e ingresos fijos**.
+1. Pulsa **+ Gasto fijo** o **+ Ingreso fijo**. Para mover dinero o invertir cada mes, usa **+ Traspaso o aportación**.
+2. Escribe el nombre y el importe, y elige la cuenta desde la que se cobra (o en la que entra) y la categoría.
+3. Elige la **frecuencia**: mensual, anual o cada N meses.
+4. Pon la **fecha del primer cobro**. Esa fecha fija el día: si eliges el 31, en los meses más cortos se cobra el último día.
+5. Opcional: indica cuándo termina (en una fecha o tras N cobros), o marca **Pedir confirmación** si el importe cambia cada mes, como la luz.
+
+**Qué pasa después:**
+- La app apunta el cobro sola cuando la abres ese día o después. Si un mes no la abres, lo registra al volver, con su fecha real.
+- Si el primer cobro es anterior a hoy, puedes elegir si se registran también los cobros atrasados.
+- Cada cobro registrado es un movimiento normal: puedes editarlo o borrarlo, y si lo borras no se vuelve a crear.
+- Cambiar el importe del gasto fijo solo afecta a los cobros futuros.
+- Las **aportaciones** a una inversión se apuntan con las participaciones estimadas al último precio. En Inicio aparecerán en **Por confirmar** para que escribas las reales.
+- En Inicio verás los **Próximos cobros** del mes.
+- Si un cobro va a dejar una cuenta en negativo, verás un aviso con un botón para **mover dinero** a tiempo.
+
+Los cobros fijos no se duplican aunque tengas la app abierta en el móvil y en el PC.
+
 ### Presupuestos
 En **Más → Categorías**, toca una categoría de gasto y pon un **presupuesto mensual**, por ejemplo Alcohol 40 €. En Inicio verás cuánto llevas y cuánto te queda, en naranja al pasar del 80 % y en rojo si te pasas.
 
@@ -134,7 +153,7 @@ La restauración también llega al otro dispositivo por Syncthing.
 ## 7. Personalizar la app
 
 En **Más → Apariencia**:
-- **Tema:** Miami 80 (el de siempre), Synthwave, Océano, Terminal, Grafito o Alto contraste. Cada dispositivo guarda el suyo, así que el móvil y el PC pueden tener temas distintos.
+- **Tema:** 14 oscuros (Miami 80, Synthwave, Océano, Terminal, Grafito, Alto contraste, Vaporwave, Cyberpunk, Drácula, Ártico, Bosque, Volcán, Art déco y Aurora) y 2 claros (Arena y Nube). Cada dispositivo guarda el suyo, así que el móvil y el PC pueden tener temas distintos.
 - **Modo discreto:** oculta todos los importes (•••• €). También se activa con el botón 👁 de arriba.
 - **Aviso de valores antiguos:** cuántos días pueden pasar sin actualizar el valor de una inversión antes de que te avise.
 
@@ -144,6 +163,7 @@ En **Más → Apariencia**:
 
 ## Preguntas rápidas
 
+- **Actualiza el móvil y el PC a la misma versión.** Si uno tiene una versión anterior, guarda los cambios nuevos que no entiende y los aplica al actualizarse.
 - **¿Pierdo datos al actualizar la app?** No: la versión nueva se instala encima de la anterior. Por precaución, guarda antes una copia en **Más → Importar, exportar y copias → Guardar copia**.
 - **¿Necesito internet?** No para usar la app. Syncthing solo necesita que los dos dispositivos puedan verse en algún momento.
 - **¿Dónde están mis datos?** En cada dispositivo, dentro de la app, y en la carpeta de Syncthing. No hay ninguna nube ni cuenta de usuario.
